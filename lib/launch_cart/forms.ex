@@ -24,7 +24,20 @@ defmodule LaunchCart.Forms do
   end
 
   def list_forms(%User{id: user_id}) do
-    Repo.all(from form in Form, where: form.user_id == ^user_id)
+    response_counts =
+      from r in FormResponse,
+        group_by: r.form_id,
+        select: %{form_id: r.form_id, count: count(r.id)}
+
+    Repo.all(
+      from form in Form,
+        where: form.user_id == ^user_id,
+        left_join: rc in subquery(response_counts),
+        on: rc.form_id == form.id,
+        order_by: [asc: form.name],
+        preload: [:web_hooks, :form_emails],
+        select_merge: %{response_count: coalesce(rc.count, 0)}
+    )
   end
 
   @doc """
@@ -44,7 +57,15 @@ defmodule LaunchCart.Forms do
   def get_form!(id), do: Repo.get!(Form, id) |> Repo.preload([:web_hooks, :form_emails])
 
   def get_form_responses!(id) do
-    Repo.all(from form_response in FormResponse, where: form_response.form_id == ^id)
+    Repo.all(
+      from form_response in FormResponse,
+        where: form_response.form_id == ^id,
+        order_by: [desc: form_response.inserted_at, desc: form_response.id]
+    )
+  end
+
+  def count_form_responses(form_id) do
+    Repo.aggregate(from(r in FormResponse, where: r.form_id == ^form_id), :count)
   end
 
   @doc """
@@ -95,8 +116,17 @@ defmodule LaunchCart.Forms do
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_form(%Form{} = form) do
-    Repo.delete(form)
+  def delete_form(%Form{id: form_id} = form) do
+    Ecto.Multi.new()
+    |> Ecto.Multi.delete_all(:responses, from(r in FormResponse, where: r.form_id == ^form_id))
+    |> Ecto.Multi.delete_all(:form_emails, from(e in FormEmail, where: e.form_id == ^form_id))
+    |> Ecto.Multi.delete_all(:web_hooks, from(w in WebHook, where: w.form_id == ^form_id))
+    |> Ecto.Multi.delete(:form, form)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{form: form}} -> {:ok, form}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
   end
 
   @doc """

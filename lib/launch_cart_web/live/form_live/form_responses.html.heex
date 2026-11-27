@@ -1,24 +1,46 @@
-<h1>Listing Form Responses</h1>
+<.link navigate={Routes.form_show_path(@socket, :show, @form)} class="u-text-sm">
+  <i class="material-icons">arrow_back</i> Back to <%= @form.name %>
+</.link>
 
-<table>
-  <thead>
-    <tr>
-      <th>Time</th>
-      <th>Response</th>
-    </tr>
-  </thead>
-  <tbody id="form_responses">
-    <%= for form_response <- @form_responses do %>
-      <tr id={"form-response-#{form_response.id}"}>
-        <td><%= form_response.inserted_at %></td>
-        <td>
-          <ul>
-            <%= for key <- Map.keys(form_response.response) do %>
-            <li><%= key %>: <%= Map.get(form_response.response, key) %></li>
+<div class="page-header u-push__top--lg">
+  <h1>Responses</h1>
+  <span class="u-text-sm">
+    <%= case length(@form_responses) do
+      1 -> "1 response"
+      n -> "#{n} responses"
+    end %>, newest first
+  </span>
+</div>
+
+<%= if Enum.any?(@form_responses) do %>
+  <div class="table-scroll">
+    <table class="responses-table">
+      <thead>
+        <tr>
+          <th>Submitted</th>
+          <%= for column <- @columns do %>
+            <th><%= column_label(column) %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody id="form_responses">
+        <%= for form_response <- @form_responses do %>
+          <tr id={"form-response-#{form_response.id}"}>
+            <td class="responses-table__time"><%= format_time(form_response.inserted_at) %></td>
+            <%= for column <- @columns do %>
+              <td><%= format_value(Map.get(form_response.response, column)) %></td>
             <% end %>
-          </ul>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <p><i class="material-icons">inbox</i> No responses yet</p>
+    <p class="u-text-sm">
+      Once your form is on your site, every submission will show up here.
+      <.link navigate={Routes.form_show_path(@socket, :show, @form) <> "#install"}>See how to add it</.link>
+    </p>
+  </div>
+<% end %>

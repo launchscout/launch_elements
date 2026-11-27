@@ -1,0 +1,255 @@
+// Shared styles for admin-side custom elements (web-hooks, form-emails).
+// These render in shadow DOM, so global app.scss styles don't reach them.
+@import "./base/variables";
+
+:host {
+  display: block;
+  font-family: inherit;
+  color: $black;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.panel {
+  background-color: $white;
+  border: 1px solid $gray-light;
+  border-radius: $border-radius * 2;
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  height: 100%;
+  padding: $space-lg;
+}
+
+.panel__header {
+  h3 {
+    align-items: center;
+    display: flex;
+    font-size: 1.15rem;
+    gap: $space-xs;
+    margin: 0 0 $space-xxs;
+  }
+
+  p {
+    color: $gray-dark;
+    margin: 0;
+  }
+}
+
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 1.25em;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
+.panel__header .material-icons {
+  color: $color-primary;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+
+  th, td {
+    padding: $space-xs $space-xxs;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    border-bottom: 2px solid $gray-light;
+    color: $gray-dark;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+  }
+
+  tr + tr td {
+    border-top: 1px solid $gray-light;
+  }
+
+  td.primary {
+    font-weight: $font-weight-bold;
+    word-break: break-all;
+  }
+
+  td.secondary {
+    color: $gray-dark;
+    font-size: $font-size-sm;
+    word-break: break-all;
+  }
+
+  td.actions {
+    text-align: right;
+    white-space: nowrap;
+    width: 1px;
+  }
+}
+
+.empty {
+  background-color: $gray-lightest;
+  border: 1px dashed $gray;
+  border-radius: $border-radius;
+  color: $gray-dark;
+  margin: 0;
+  padding: $space-md;
+  text-align: center;
+}
+
+button {
+  border: 0;
+  border-radius: $border-radius;
+  cursor: pointer;
+  font: inherit;
+  font-weight: $font-weight-bold;
+  padding: $space-xs $space-md;
+  transition: $transition;
+
+  &:focus-visible {
+    outline: 2px solid $color-action;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: .6;
+  }
+}
+
+.button-primary {
+  background-color: $black;
+  color: $white;
+
+  &:hover, &:focus {
+    background-color: $color-primary;
+  }
+}
+
+.button-secondary {
+  align-self: flex-start;
+  background-color: transparent;
+  border: 2px solid $color-primary-light;
+  color: $color-primary;
+  margin-top: auto;
+
+  &:hover, &:focus {
+    background-color: $color-primary-tint;
+  }
+}
+
+.button-link {
+  background: none;
+  color: $black;
+  font-size: $font-size-sm;
+  padding: $space-xxs $space-xs;
+  text-decoration: underline;
+  text-decoration-color: $color-primary-light;
+  text-decoration-thickness: 2px;
+
+  &:hover, &:focus {
+    text-decoration-color: $color-primary;
+  }
+
+  &.danger {
+    color: $color-error;
+    text-decoration-color: lighten($color-error, 30%);
+  }
+}
+
+dialog {
+  border: 0;
+  border-radius: $border-radius * 2;
+  box-shadow: 0 20px 50px rgba(25, 6, 65, .25);
+  max-width: calc(100vw - #{$space-lg});
+  padding: 0;
+  width: 30rem;
+
+  &::backdrop {
+    background-color: rgba(25, 6, 65, .4);
+  }
+}
+
+.dialog__body {
+  display: grid;
+  gap: $space-md;
+  padding: $space-lg;
+
+  h3 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+}
+
+.field {
+  display: grid;
+  gap: $space-xxs;
+
+  label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+  }
+
+  input {
+    border: 1px solid $gray;
+    border-radius: $border-radius;
+    font: inherit;
+    padding: $space-xs;
+    width: 100%;
+
+    &:focus {
+      border-color: $color-primary;
+      outline: 1px solid $color-primary;
+    }
+  }
+
+  .hint {
+    color: $gray-dark;
+    font-size: $font-size-sm;
+    margin: 0;
+  }
+}
+
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.optional {
+  color: $gray-dark;
+  font-weight: normal;
+}
+
+.errors {
+  background-color: lighten($color-error, 50%);
+  border-left: 4px solid $color-error;
+  border-radius: $border-radius;
+  color: darken($color-error, 10%);
+  margin: 0;
+  padding: $space-xs $space-md;
+
+  li + li {
+    margin-top: $space-xxs;
+  }
+}
+
+.dialog__actions {
+  display: flex;
+  gap: $space-sm;
+  justify-content: flex-end;
+}

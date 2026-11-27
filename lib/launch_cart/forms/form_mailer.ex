@@ -9,7 +9,7 @@ defmodule LaunchCart.Forms.FormMailer do
     |> to({email, email})
     |> from({"Launch Form", "launchform@launchscout.com"})
     |> put_reply_to(response["email"])
-    |> subject(subject)
+    |> subject(subject || "New form submission")
     |> text_body("""
     Your form has received a submission.
     #{response |> Enum.map(fn {key, value} -> "#{key}: #{value}\n" end)}

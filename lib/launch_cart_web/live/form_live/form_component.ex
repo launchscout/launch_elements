@@ -4,7 +4,7 @@ defmodule LaunchCartWeb.FormLive.FormComponent do
   alias LaunchCart.Forms
 
   @impl true
-  def update(%{form: form, user_id: user_id} = assigns, socket) do
+  def update(%{form: form} = assigns, socket) do
     changeset = Forms.change_form(form)
 
     {:ok,
@@ -32,8 +32,8 @@ defmodule LaunchCartWeb.FormLive.FormComponent do
       {:ok, _form} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Form updated successfully")
-         |> push_redirect(to: socket.assigns.return_to)}
+         |> put_flash(:info, "Form renamed")
+         |> push_navigate(to: socket.assigns.return_to)}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, :changeset, changeset)}
@@ -42,11 +42,11 @@ defmodule LaunchCartWeb.FormLive.FormComponent do
 
   defp save_form(%{assigns: %{user_id: user_id}} = socket, :new, form_params) do
     case Forms.create_form(form_params |> Map.put("user_id", user_id)) do
-      {:ok, _form} ->
+      {:ok, form} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Form created successfully")
-         |> push_redirect(to: socket.assigns.return_to)}
+         |> put_flash(:info, "Form created! Follow the steps below to add it to your site.")
+         |> push_navigate(to: Routes.form_show_path(socket, :show, form))}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, changeset: changeset)}

@@ -1,0 +1,261 @@
+// Admin-area building blocks (forms section, reusable elsewhere).
+
+// A list of resources, one row per item, with a title, meta line and actions.
+.resource-list {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    list-style: none;
+    margin: $space-lg 0 0;
+    padding: 0;
+
+    &__item {
+        align-items: center;
+        display: flex;
+        gap: $space-md;
+        justify-content: space-between;
+        padding: $space-md $space-lg;
+
+        & + & {
+            border-top: 1px solid $gray-light;
+            margin-top: 0;
+        }
+    }
+
+    &__main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__actions {
+        display: flex;
+        flex: 0 0 auto;
+        gap: $space-md;
+        white-space: nowrap;
+    }
+
+    @media screen and (max-width: $screen-mobile) {
+        &__item {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: $space-xs;
+        }
+    }
+
+    &__title {
+        font-size: $font-size-lg;
+    }
+
+    &__meta {
+        color: $gray-dark;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: $font-size-sm;
+        gap: $space-xxs $space-md;
+        margin-top: $space-xxs;
+
+        a {
+            color: $gray-dark;
+            font-weight: normal;
+        }
+    }
+}
+
+// Row of headline numbers at the top of a detail page.
+.stat-bar {
+    display: grid;
+    gap: $space-md;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    margin: $space-lg 0 $space-xl;
+}
+
+.stat {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    display: flex;
+    flex-direction: column;
+    padding: $space-md $space-lg;
+    text-decoration: none;
+
+    &__value {
+        font-size: $h2-font-size;
+        font-weight: $font-weight-bold;
+        line-height: 1.1;
+    }
+
+    &__label {
+        color: $gray-dark;
+        font-size: $font-size-sm;
+        font-weight: normal;
+    }
+
+    &--link {
+        color: $black;
+        transition: $transition;
+
+        &:visited {
+            color: $black;
+        }
+
+        &:hover,
+        &:focus {
+            border-color: $color-primary-light;
+            box-shadow: 0 4px 12px transparentize($color-primary, .85);
+        }
+    }
+}
+
+// Numbered setup checklist on a detail page.
+.setup-steps {
+    counter-reset: setup-step;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    &__step {
+        counter-increment: setup-step;
+        padding-left: 3rem;
+        position: relative;
+
+        & + & {
+            margin-top: $space-xl;
+        }
+
+        &::before {
+            align-items: center;
+            background-color: $color-primary;
+            border-radius: 50%;
+            color: $white;
+            content: counter(setup-step);
+            display: flex;
+            font-weight: $font-weight-bold;
+            height: 2rem;
+            justify-content: center;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 2rem;
+        }
+
+        > h2 {
+            line-height: 2rem;
+        }
+    }
+
+    @media screen and (max-width: $screen-mobile) {
+        &__step {
+            padding-left: 0;
+
+            &::before {
+                margin-bottom: $space-xs;
+                position: static;
+            }
+        }
+    }
+}
+
+.tips {
+    background-color: $white;
+    border-left: 4px solid $color-primary-light;
+    border-radius: $border-radius;
+    margin: $space-lg 0 0;
+    padding: $space-md $space-lg $space-md 2.5rem;
+
+    li + li {
+        margin-top: $space-sm;
+    }
+}
+
+.notification-grid {
+    display: grid;
+    gap: $space-md;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    margin-top: $space-md;
+}
+
+.technical-details {
+    border-top: 1px solid $gray-light;
+    color: $gray-dark;
+    font-size: $font-size-sm;
+    margin-top: $space-xl;
+    padding-top: $space-md;
+
+    summary {
+        cursor: pointer;
+        font-weight: $font-weight-bold;
+    }
+
+    p {
+        margin-top: $space-sm;
+    }
+
+    dd {
+        margin: 0;
+        word-break: break-all;
+    }
+
+    code {
+        font-family: monospace;
+    }
+}
+
+.callout__steps {
+    margin: $space-md 0 0;
+
+    li + li {
+        margin-top: $space-xxs;
+    }
+}
+
+.input-group__hint {
+    color: $gray-dark;
+    font-size: $font-size-sm;
+    margin: $space-xxs 0 0;
+}
+
+// Wide tables (e.g. form responses) scroll sideways instead of breaking the layout.
+.table-scroll {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    margin-top: $space-lg;
+    overflow-x: auto;
+
+    table {
+        margin: 0;
+    }
+
+    th,
+    td {
+        padding: $space-sm $space-md;
+    }
+}
+
+.responses-table {
+    td {
+        max-width: 24rem;
+        min-width: 8rem;
+        vertical-align: top;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    th {
+        white-space: nowrap;
+    }
+
+    &__time {
+        color: $gray-dark;
+        font-size: $font-size-sm;
+        white-space: nowrap !important;
+    }
+}
+
+.empty-state p {
+    margin: 0;
+
+    & + p {
+        margin-top: $space-xs;
+    }
+}

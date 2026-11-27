@@ -26,12 +26,29 @@ defmodule LaunchCartWeb.FormLiveTest do
       other_form = insert(:form, name: "Other form")
       {:ok, _index_live, html} = live(conn, Routes.form_index_path(conn, :index))
 
-      assert html =~ "Listing Forms"
+      assert html =~ "Forms"
       assert html =~ form.name
       refute html =~ other_form.name
     end
 
-    test "saves new form", %{conn: conn} do
+    test "shows response counts and notification summary", %{conn: conn, form: form} do
+      insert(:form_response, form: form)
+      insert(:form_response, form: form)
+      insert(:form_email, form: form)
+      {:ok, index_live, _html} = live(conn, Routes.form_index_path(conn, :index))
+
+      assert index_live |> element("#form-#{form.id}") |> render() =~ "2 responses"
+      assert index_live |> element("#form-#{form.id}") |> render() =~ "Emails 1 address"
+    end
+
+    test "shows a getting started callout when there are no forms", %{conn: conn, form: form} do
+      LaunchCart.Forms.delete_form(form)
+      {:ok, _index_live, html} = live(conn, Routes.form_index_path(conn, :index))
+
+      assert html =~ "Create your first form"
+    end
+
+    test "saves new form and goes to its setup page", %{conn: conn} do
       {:ok, index_live, _html} = live(conn, Routes.form_index_path(conn, :index))
 
       assert index_live |> element("a", "New Form") |> render_click() =~
@@ -47,17 +64,18 @@ defmodule LaunchCartWeb.FormLiveTest do
         index_live
         |> form("#form-form", form: @create_attrs)
         |> render_submit()
-        |> follow_redirect(conn, Routes.form_index_path(conn, :index))
+        |> follow_redirect(conn)
 
-      assert html =~ "Form created successfully"
+      assert html =~ "Form created!"
       assert html =~ "some name"
+      assert html =~ "Add the form to your site"
     end
 
     test "updates form in listing", %{conn: conn, form: form} do
       {:ok, index_live, _html} = live(conn, Routes.form_index_path(conn, :index))
 
-      assert index_live |> element("#form-#{form.id} a", "Edit") |> render_click() =~
-               "Edit Form"
+      assert index_live |> element("#form-#{form.id} a", "Rename") |> render_click() =~
+               "Rename Form"
 
       assert_patch(index_live, Routes.form_index_path(conn, :edit, form))
 
@@ -71,11 +89,21 @@ defmodule LaunchCartWeb.FormLiveTest do
         |> render_submit()
         |> follow_redirect(conn, Routes.form_index_path(conn, :index))
 
-      assert html =~ "Form updated successfully"
+      assert html =~ "Form renamed"
       assert html =~ "some updated name"
     end
 
     test "deletes form in listing", %{conn: conn, form: form} do
+      {:ok, index_live, _html} = live(conn, Routes.form_index_path(conn, :index))
+
+      assert index_live |> element("#form-#{form.id} a", "Delete") |> render_click()
+      refute has_element?(index_live, "#form-#{form.id}")
+    end
+
+    test "deletes a form that has responses and notifications", %{conn: conn, form: form} do
+      insert(:form_response, form: form)
+      insert(:form_email, form: form)
+      insert(:web_hook, form: form)
       {:ok, index_live, _html} = live(conn, Routes.form_index_path(conn, :index))
 
       assert index_live |> element("#form-#{form.id} a", "Delete") |> render_click()
@@ -89,15 +117,38 @@ defmodule LaunchCartWeb.FormLiveTest do
     test "displays form", %{conn: conn, form: form} do
       {:ok, _show_live, html} = live(conn, Routes.form_show_path(conn, :show, form))
 
-      assert html =~ "Show Form"
       assert html =~ form.name
+      assert html =~ "Add the form to your site"
+      assert html =~ ~s(form-id="#{form.id}")
+    end
+
+    test "shows the response count", %{conn: conn, form: form} do
+      insert(:form_response, form: form)
+      {:ok, show_live, _html} = live(conn, Routes.form_show_path(conn, :show, form))
+
+      assert show_live |> element("#view-responses") |> render() =~ "1"
+    end
+
+    test "reports validation errors when saving an invalid email", %{conn: conn, form: form} do
+      {:ok, show_live, _html} = live(conn, Routes.form_show_path(conn, :show, form))
+
+      render_hook(show_live, "save-form-email", %{"email" => ""})
+      assert_push_event(show_live, "form-email-error", %{errors: ["Email can't be blank"]})
+    end
+
+    test "saves an email notification", %{conn: conn, form: form} do
+      {:ok, show_live, _html} = live(conn, Routes.form_show_path(conn, :show, form))
+
+      render_hook(show_live, "save-form-email", %{"email" => "someone@example.com", "subject" => "Hi"})
+      assert_push_event(show_live, "saved-form-email", %{})
+      assert [%{email: "someone@example.com"}] = LaunchCart.Forms.get_form!(form.id).form_emails
     end
 
     test "updates form within modal", %{conn: conn, form: form} do
       {:ok, show_live, _html} = live(conn, Routes.form_show_path(conn, :show, form))
 
-      assert show_live |> element("a", "Edit") |> render_click() =~
-               "Edit Form"
+      assert show_live |> element("a", "Rename") |> render_click() =~
+               "Rename Form"
 
       assert_patch(show_live, Routes.form_show_path(conn, :edit, form))
 
@@ -111,7 +162,7 @@ defmodule LaunchCartWeb.FormLiveTest do
         |> render_submit()
         |> follow_redirect(conn, Routes.form_show_path(conn, :show, form))
 
-      assert html =~ "Form updated successfully"
+      assert html =~ "Form renamed"
       assert html =~ "some updated name"
     end
   end

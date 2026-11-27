@@ -24,9 +24,18 @@ defmodule LaunchCartWeb.FormResponsesTest do
       insert(:form_response, form: form, response: %{foo: "wuzzle", bing: "baz"})
       {:ok, _index_live, html} = live(conn, Routes.form_form_responses_path(conn, :index, form))
 
-      assert html =~ "Listing Form Responses"
-      assert html =~ "foo: bar"
-      assert html =~ "bing: baz"
+      assert html =~ "2 responses"
+      assert html =~ "<th>Foo</th>"
+      assert html =~ "<th>Bing</th>"
+      assert html =~ "bar"
+      assert html =~ "wuzzle"
+      assert html =~ "baz"
+    end
+
+    test "shows an empty state when there are no responses", %{conn: conn, form: form} do
+      {:ok, _index_live, html} = live(conn, Routes.form_form_responses_path(conn, :index, form))
+
+      assert html =~ "No responses yet"
     end
   end
 end

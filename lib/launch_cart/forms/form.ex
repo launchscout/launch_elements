@@ -10,6 +10,7 @@ defmodule LaunchCart.Forms.Form do
   @foreign_key_type :binary_id
   schema "forms" do
     field :name, :string
+    field :response_count, :integer, virtual: true, default: 0
     belongs_to :user, User
     has_many :responses, FormResponse
     has_many :web_hooks, WebHook

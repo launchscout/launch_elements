@@ -1,4 +1,58 @@
-<h1>Listing Forms</h1>
+<div class="page-header">
+  <h1>Forms</h1>
+  <%= if Enum.any?(@forms) do %>
+    <.link patch={Routes.form_index_path(@socket, :new)} class="button button--sm">
+      <i class="material-icons">add</i> New Form
+    </.link>
+  <% end %>
+</div>
+
+<%= if Enum.any?(@forms) do %>
+  <p>
+    Each form collects submissions from an HTML form on your site. Open one to get its embed code,
+    see its responses, or choose who gets notified.
+  </p>
+
+  <ul class="resource-list" id="forms">
+    <%= for form <- @forms do %>
+      <li class="resource-list__item" id={"form-#{form.id}"}>
+        <div class="resource-list__main">
+          <.link navigate={Routes.form_show_path(@socket, :show, form)} class="resource-list__title">
+            <%= form.name %>
+          </.link>
+          <div class="resource-list__meta">
+            <.link navigate={Routes.form_form_responses_path(@socket, :index, form)}>
+              <%= pluralize(form.response_count, "response") %>
+            </.link>
+            <span><%= destinations_summary(form) %></span>
+          </div>
+        </div>
+        <div class="resource-list__actions">
+          <.link patch={Routes.form_index_path(@socket, :edit, form)}>Rename</.link>
+          <.link href="#" phx-click="delete" phx-value-id={form.id} data-confirm={"Delete \"#{form.name}\" and all of its responses? This can't be undone."}>Delete</.link>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="callout" role="status">
+    <h2 class="h3">Collect form submissions without a backend</h2>
+    <p>
+      Launch Forms let you drop a plain HTML form onto any website. When visitors submit it,
+      we save the response and can email you or send it to a webhook. No server code needed.
+    </p>
+    <ol class="callout__steps">
+      <li>Create a form here and give it a name.</li>
+      <li>Copy the embed code onto your site.</li>
+      <li>Choose who gets notified when someone submits it.</li>
+    </ol>
+    <p class="u-push__top--lg">
+      <.link patch={Routes.form_index_path(@socket, :new)} class="button button--cta">
+        Create your first form
+      </.link>
+    </p>
+  </div>
+<% end %>
 
 <%= if @live_action in [:new, :edit] do %>
   <.modal return_to={Routes.form_index_path(@socket, :index)}>
@@ -13,28 +67,3 @@
     />
   </.modal>
 <% end %>
-
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-
-      <th></th>
-    </tr>
-  </thead>
-  <tbody id="forms">
-    <%= for form <- @forms do %>
-      <tr id={"form-#{form.id}"}>
-        <td><%= form.name %></td>
-
-        <td>
-          <span><%= live_redirect "Show", to: Routes.form_show_path(@socket, :show, form) %></span>
-          <span><%= live_patch "Edit", to: Routes.form_index_path(@socket, :edit, form) %></span>
-          <span><%= link "Delete", to: "#", phx_click: "delete", phx_value_id: form.id, data: [confirm: "Are you sure?"] %></span>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
-
-<span><%= live_patch "New Form", to: Routes.form_index_path(@socket, :new) %></span>

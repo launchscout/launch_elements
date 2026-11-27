@@ -8,13 +8,16 @@
     phx-target={@myself}
     phx-change="validate"
     phx-submit="save">
-  
-    <%= label f, :name %>
-    <%= text_input f, :name %>
-    <%= error_tag f, :name %>
-  
-    <div>
-      <%= submit "Save", phx_disable_with: "Saving..." %>
+
+    <div class="input-group">
+      <%= label f, :name, "Form name" %>
+      <%= error_tag f, :name %>
+      <%= text_input f, :name, placeholder: "e.g. Contact us", autofocus: true, phx_debounce: "300" %>
+      <p class="input-group__hint">Only you see this. Pick something you'll recognize later.</p>
+    </div>
+
+    <div class="form__actions">
+      <%= submit (if @action == :new, do: "Create form", else: "Save"), phx_disable_with: "Saving..." %>
     </div>
   </.form>
 </div>

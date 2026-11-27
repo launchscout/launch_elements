@@ -90,7 +90,7 @@ defmodule LaunchCart.Factory do
     %FormEmail{
       form: build(:form),
       email: Internet.email(),
-      subject: Lorem.words(2..4)
+      subject: Lorem.words(2..4) |> Enum.join(" ")
     }
   end
 

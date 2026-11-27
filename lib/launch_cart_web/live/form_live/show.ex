@@ -19,92 +19,83 @@ defmodule LaunchCartWeb.FormLive.Show do
   @impl true
   def handle_params(%{"id" => id}, _, socket) do
     wsurl = Endpoint.url() |> String.replace("http:", "ws:") |> String.replace("https:", "wss:")
+    form = Forms.get_form!(id)
 
     {:noreply,
      socket
      |> assign(:url, "#{wsurl}/socket")
-     |> assign(:page_title, page_title(socket.assigns.live_action))
-     |> assign(:form, Forms.get_form!(id))}
-  end
-
-  def handle_event(
-        "save-web-hook",
-        %{"id" => web_hook_id} = attrs,
-        %{assigns: %{form: %Form{id: form_id}}} = socket
-      ) do
-    with webhook <- WebHooks.get_web_hook!(web_hook_id),
-         {:ok, _saved_web_hook} <- WebHooks.update_web_hook(webhook, attrs) do
-      {:noreply,
-       socket
-       |> push_event("saved-web-hook", webhook)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+     |> assign(:page_title, page_title(socket.assigns.live_action, form))
+     |> assign(:response_count, Forms.count_form_responses(form.id))
+     |> assign(:form, form)}
   end
 
   @impl true
+  def handle_event("save-web-hook", %{"id" => web_hook_id} = attrs, socket)
+      when web_hook_id not in [nil, ""] do
+    web_hook_id
+    |> WebHooks.get_web_hook!()
+    |> WebHooks.update_web_hook(attrs)
+    |> respond("web-hook", socket)
+  end
+
   def handle_event("save-web-hook", attrs, %{assigns: %{form: %Form{id: form_id}}} = socket) do
-    with {:ok, webhook} <- WebHooks.create_web_hook(attrs |> Map.put("form_id", form_id)) do
-      {:noreply,
-       socket
-       |> push_event("saved-web-hook", webhook)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+    attrs
+    |> Map.delete("id")
+    |> Map.put("form_id", form_id)
+    |> WebHooks.create_web_hook()
+    |> respond("web-hook", socket)
   end
 
-  def handle_event(
-        "save-form-email",
-        %{"id" => form_email_id} = attrs,
-        %{assigns: %{form: %Form{id: form_id}}} = socket
-      ) do
-    with webhook <- Forms.get_form_email!(form_email_id),
-         {:ok, _saved_form_email} <- Forms.update_form_email(webhook, attrs) do
-      {:noreply,
-       socket
-       |> push_event("saved-form-email", webhook)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+  def handle_event("save-form-email", %{"id" => form_email_id} = attrs, socket)
+      when form_email_id not in [nil, ""] do
+    form_email_id
+    |> Forms.get_form_email!()
+    |> Forms.update_form_email(attrs)
+    |> respond("form-email", socket)
   end
 
-  @impl true
   def handle_event("save-form-email", attrs, %{assigns: %{form: %Form{id: form_id}}} = socket) do
-    with {:ok, webhook} <- Forms.create_form_email(attrs |> Map.put("form_id", form_id)) do
-      {:noreply,
-       socket
-       |> push_event("saved-form-email", webhook)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+    attrs
+    |> Map.delete("id")
+    |> Map.put("form_id", form_id)
+    |> Forms.create_form_email()
+    |> respond("form-email", socket)
   end
 
-  @impl true
-  def handle_event(
-        "delete-form-email",
-        %{"id" => form_email_id},
-        %{assigns: %{form: %Form{id: form_id}}} = socket
-      ) do
-    with form_email <- Forms.get_form_email!(form_email_id),
-         {:ok, deleted} <- Forms.delete_form_email(form_email) do
-      {:noreply,
-       socket
-       |> push_event("saved-form-email", deleted)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+  def handle_event("delete-form-email", %{"id" => form_email_id}, socket) do
+    form_email_id
+    |> Forms.get_form_email!()
+    |> Forms.delete_form_email()
+    |> respond("form-email", socket)
   end
 
-  @impl true
-  def handle_event(
-        "delete-web-hook",
-        %{"id" => web_hook_id},
-        %{assigns: %{form: %Form{id: form_id}}} = socket
-      ) do
-    with web_hook <- WebHooks.get_web_hook!(web_hook_id),
-         {:ok, deleted} <- WebHooks.delete_web_hook(web_hook) do
-      {:noreply,
-       socket
-       |> push_event("saved-form-email", deleted)
-       |> assign(:form, Forms.get_form!(form_id))}
-    end
+  def handle_event("delete-web-hook", %{"id" => web_hook_id}, socket) do
+    web_hook_id
+    |> WebHooks.get_web_hook!()
+    |> WebHooks.delete_web_hook()
+    |> respond("web-hook", socket)
   end
 
-  defp page_title(:show), do: "Show Form"
-  defp page_title(:edit), do: "Edit Form"
+  defp respond({:ok, record}, kind, %{assigns: %{form: %Form{id: form_id}}} = socket) do
+    {:noreply,
+     socket
+     |> push_event("saved-#{kind}", record)
+     |> assign(:form, Forms.get_form!(form_id))}
+  end
+
+  defp respond({:error, %Ecto.Changeset{} = changeset}, kind, socket) do
+    {:noreply, push_event(socket, "#{kind}-error", %{errors: error_messages(changeset)})}
+  end
+
+  defp error_messages(changeset) do
+    changeset
+    |> Ecto.Changeset.traverse_errors(&LaunchCartWeb.ErrorHelpers.translate_error/1)
+    |> Enum.flat_map(fn {field, messages} ->
+      label = field |> to_string() |> String.replace("_", " ") |> String.capitalize()
+      Enum.map(messages, &"#{label} #{&1}")
+    end)
+  end
+
+  defp page_title(:show, form), do: form.name
+  defp page_title(:edit, _form), do: "Rename Form"
 end

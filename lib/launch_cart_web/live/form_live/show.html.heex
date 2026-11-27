@@ -1,4 +1,108 @@
-<h1>Show Form</h1>
+<.link navigate={Routes.form_index_path(@socket, :index)} class="u-text-sm">
+  <i class="material-icons">arrow_back</i> All forms
+</.link>
+
+<div class="page-header u-push__top--lg">
+  <h1><%= @form.name %></h1>
+  <.link patch={Routes.form_show_path(@socket, :edit, @form)} class="button button--sm">
+    <i class="material-icons">edit</i> Rename
+  </.link>
+</div>
+
+<div class="stat-bar">
+  <.link navigate={Routes.form_form_responses_path(@socket, :index, @form)} class="stat stat--link" id="view-responses">
+    <span class="stat__value"><%= @response_count %></span>
+    <span class="stat__label"><%= if @response_count == 1, do: "response", else: "responses" %> <i class="material-icons">arrow_forward</i></span>
+  </.link>
+  <a href="#notifications" class="stat stat--link">
+    <span class="stat__value"><%= length(@form.form_emails) %></span>
+    <span class="stat__label">email <%= if length(@form.form_emails) == 1, do: "recipient", else: "recipients" %></span>
+  </a>
+  <a href="#notifications" class="stat stat--link">
+    <span class="stat__value"><%= length(@form.web_hooks) %></span>
+    <span class="stat__label"><%= if length(@form.web_hooks) == 1, do: "webhook", else: "webhooks" %></span>
+  </a>
+</div>
+
+<ol class="setup-steps">
+  <li class="setup-steps__step" id="install">
+    <h2 class="h3">Add the form to your site</h2>
+    <div id="install-instructions" phx-hook="Prism" phx-update="ignore">
+      <p>
+        Paste this script tag into the <code class="language-html">&lt;head&gt;</code> of your page.
+        You only need it once per page, even if you use several Launch Elements.
+      </p>
+      <pre><code class="language-html"><!--<script type="module" src="https://cdn.jsdelivr.net/npm/launch-elements"></script>--></code></pre>
+
+      <p class="u-push__top--lg">
+        Then paste this wherever you want the form to appear. It's a normal HTML
+        <code class="language-html">&lt;form&gt;</code>, so change the fields and style it however you like.
+      </p>
+      <pre><code class="language-html"><!--<launch-form url="<%= @url %>" form-id="<%= @form.id %>">
+  <form>
+    <label for="name">Name</label>
+    <input id="name" name="name" required>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required>
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message"></textarea>
+
+    <button type="submit">Send</button>
+  </form>
+  <p slot="success">Thanks! We'll be in touch soon.</p>
+</launch-form>--></code></pre>
+
+      <ul class="tips">
+        <li>
+          <b>Field names become labels in your responses.</b> Each input's
+          <code class="language-html">name</code> is how it shows up in responses and emails,
+          so choose clear ones like <code class="language-html">phone_number</code>.
+        </li>
+        <li>
+          <b>Reply directly to people.</b> If your form has a field named
+          <code class="language-html">email</code>, notification emails use it as the Reply-To address.
+        </li>
+        <li>
+          <b>Customize the thank-you message.</b> Whatever you put in the
+          <code class="language-html">slot="success"</code> element replaces the form after it's submitted.
+        </li>
+      </ul>
+    </div>
+  </li>
+
+  <li class="setup-steps__step" id="notifications">
+    <h2 class="h3">Choose who gets notified</h2>
+    <p>
+      Every submission is saved automatically. You can also have each one emailed to you or
+      sent to another service with a webhook.
+    </p>
+    <div class="notification-grid">
+      <.form_emails id="form-emails" form-emails={@form.form_emails}></.form_emails>
+      <.web_hooks id="web-hooks" web-hooks={@form.web_hooks}></.web_hooks>
+    </div>
+  </li>
+
+  <li class="setup-steps__step">
+    <h2 class="h3">Try it out</h2>
+    <p>
+      Submit your form once to make sure everything works. Your submission will show up on the
+      <.link navigate={Routes.form_form_responses_path(@socket, :index, @form)}>responses page</.link>.
+    </p>
+  </li>
+</ol>
+
+<details class="technical-details">
+  <summary>Form ID and connection URL</summary>
+  <p>You usually won't need these directly. They're already filled in to the embed code above.</p>
+  <dl>
+    <dt>Form ID</dt>
+    <dd><code><%= @form.id %></code></dd>
+    <dt>Connection URL</dt>
+    <dd><code><%= @url %></code></dd>
+  </dl>
+</details>
 
 <%= if @live_action in [:edit] do %>
   <.modal return_to={Routes.form_show_path(@socket, :show, @form)}>
@@ -13,76 +117,3 @@
     />
   </.modal>
 <% end %>
-
-<p>
-  Below are the details you'll need
-</p>
-
-<dl >
-    <dt>Name:</dt>
-    <dd><%= @form.name %></dd>
-    <dt>ID:</dt>
-    <dd><%= @form.id %></dd>
-    <dt>URL:</dt>
-    <dd><%= @url %></dd>
-</dl>
-<p>
-  <%= live_redirect "View reponses", to: Routes.form_form_responses_path(@socket, :index, @form) %>
-</p>
-
-<p>Form responses will be sent to these end points:</p>
-
-<.web_hooks id="web-hooks" web-hooks={@form.web_hooks}></.web_hooks>
-
-<p>Form responses will be sent to these email addresses:</p>
-
-<.form_emails id="form-emails" form-emails={@form.form_emails}></.form_emails>
-
-
-<h2 class="u-push__top--xl">Usage:</h2>
-<p>Using your Launch Form is easy! </p>
-<ol id="include-instructions" phx-hook="Prism">
-  <li>
-    <h3 class="h5">Include Launch Elements in your project</h3>
-    <p>First, you'll need to add the <code class="language-html">Launch Elements</code> custom elements library to your page. Copy + Paste this script tag into your <code class="language-html">head</code> block:</p>
-    <pre><code class="language-html"><!--<script type="module" src="https://cdn.jsdelivr.net/npm/launch-elements"></script>--></code></pre>
-  </li>
-  <li>
-    <h3 class="h5">Place your launch form</h3>
-    <p>
-      Next, you'll need to add the <code class="language-html">launch-form</code> to your site. Copy + Paste this line of code wherever you'd like the cart icon to display:
-    </p>
-      <pre><code class="language-html"><!--<launch-form url="<%= @url %>" form-id="<%= @form.id %>"></launch-form>--></code></pre>
-  </li>
-
-  <li>
-    <h3 class="h5">Create a form</h3>
-    <p>Add standard html form element inside the <code class="language-html">launch-form</code>. Add any input elements you need, but be sure to choose
-      names that will be easy for you to identify in your form responses. <code class="language-html">launch-form</code>
-      will take care of sending all the form responses to the correct place.
-    </p>
-    <p>To let notification recipients reply directly to the visitor, include an
-      <code class="language-html">&lt;input type="email" name="email"&gt;</code> field.
-      Its address will be used as the notification's Reply-To.</p>
-    <pre><code class="language-html"><!--
-      <launch-form url="<%= @url %>" form-id="<%= @form.id %>">
-        <form>
-          <label>First Name</label>
-          <input type="text" name="first_name" placeholder="First Name">
-          <label>Last Name</label>
-          <input type="text" name="last_name" placeholder="Last Name">
-          <input type="submit" value="Submit">
-        </form>
-      </launch-form>
-    --></code></pre>
-  </li>
-
-</ol>
-
-
-<div>
-  <span>
-    <%= live_patch("Edit", to: Routes.form_show_path(@socket, :edit, @form), class: "button") %>
-  </span>
-  | <span><%= live_redirect "Back", to: Routes.form_index_path(@socket, :index) %></span>
-</div>

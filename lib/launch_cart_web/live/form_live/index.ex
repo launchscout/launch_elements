@@ -16,7 +16,7 @@ defmodule LaunchCartWeb.FormLive.Index do
 
   defp apply_action(socket, :edit, %{"id" => id}) do
     socket
-    |> assign(:page_title, "Edit Form")
+    |> assign(:page_title, "Rename Form")
     |> assign(:form, Forms.get_form!(id))
   end
 
@@ -28,7 +28,7 @@ defmodule LaunchCartWeb.FormLive.Index do
 
   defp apply_action(socket, :index, _params) do
     socket
-    |> assign(:page_title, "Listing Forms")
+    |> assign(:page_title, "Forms")
     |> assign(:form, nil)
   end
 
@@ -42,5 +42,21 @@ defmodule LaunchCartWeb.FormLive.Index do
 
   defp list_forms(user) do
     Forms.list_forms(user)
+  end
+
+  defp pluralize(count, singular, plural \\ nil)
+  defp pluralize(1, singular, _plural), do: "1 #{singular}"
+  defp pluralize(count, singular, plural), do: "#{count} #{plural || singular <> "s"}"
+
+  defp destinations_summary(%Form{form_emails: emails, web_hooks: hooks}) do
+    emails = length(emails)
+    hooks = length(hooks)
+
+    case {emails, hooks} do
+      {0, 0} -> "No notifications set up"
+      {e, 0} -> "Emails #{pluralize(e, "address", "addresses")}"
+      {0, h} -> "Sends to #{pluralize(h, "webhook")}"
+      {e, h} -> "Emails #{pluralize(e, "address", "addresses")}, sends to #{pluralize(h, "webhook")}"
+    end
   end
 end

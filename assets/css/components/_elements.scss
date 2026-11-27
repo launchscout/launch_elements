@@ -1,0 +1,137 @@
+// Element overviews: marketing cards on the landing page and
+// panels on the signed-in dashboard.
+
+.element-icon {
+    align-items: center;
+    background-color: $color-primary-tint;
+    border-radius: $border-radius * 2;
+    color: $color-primary;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 2.75rem;
+    justify-content: center;
+    width: 2.75rem;
+}
+
+.hero__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-md $space-lg;
+    justify-content: center;
+    margin-top: $space-lg;
+}
+
+// Landing page
+
+.element-cards {
+    display: grid;
+    gap: $space-lg;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    margin-top: $space-lg;
+}
+
+.element-card {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    display: flex;
+    flex-direction: column;
+    padding: $space-lg;
+
+    h3 {
+        margin-top: $space-sm;
+    }
+
+    pre[class*=language-] {
+        font-size: $font-size-sm;
+        margin-top: auto;
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-xs $space-md;
+        margin: $space-sm 0 0;
+    }
+}
+
+// Signed-in dashboard
+
+.element-panels {
+    display: grid;
+    gap: $space-lg;
+    margin-top: $space-lg;
+}
+
+.element-panel {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    padding: $space-lg;
+
+    & + & {
+        margin-top: 0;
+    }
+
+    &__header {
+        display: flex;
+        gap: $space-md;
+
+        h2 {
+            margin-bottom: $space-xxs;
+        }
+
+        p {
+            color: $gray-dark;
+            margin: 0;
+        }
+    }
+
+    &__list {
+        border-top: 1px solid $gray-light;
+        list-style: none;
+        margin: $space-md 0 0;
+        padding: 0;
+
+        li {
+            align-items: baseline;
+            border-bottom: 1px solid $gray-light;
+            display: flex;
+            gap: $space-md;
+            justify-content: space-between;
+            margin: 0;
+            padding: $space-xs 0;
+        }
+    }
+
+    &__stat {
+        color: $gray-dark;
+        font-size: $font-size-sm;
+        font-weight: normal;
+        white-space: nowrap;
+
+        &:visited {
+            color: $gray-dark;
+        }
+    }
+
+    &__actions {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-sm $space-lg;
+        margin-top: $space-md;
+    }
+}
+
+.badge {
+    background-color: $color-action;
+    border-radius: 1rem;
+    color: $black;
+    display: inline-block;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    margin-left: $space-xxs;
+    padding: 0 $space-xs;
+}

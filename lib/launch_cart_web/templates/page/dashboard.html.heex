@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h1>Your Launch Elements</h1>
+  <%= link to: Routes.page_path(@conn, :usage_docs), class: "u-text-sm" do %>
+    <i class="material-icons">menu_book</i> Documentation
+  <% end %>
+</div>
+<p>Each element adds a feature to your site with a little HTML. Pick one to set up or manage.</p>
+
+<div class="element-panels">
+  <section class="element-panel" id="dashboard-forms" aria-labelledby="dashboard-forms-title">
+    <div class="element-panel__header">
+      <span class="element-icon"><i class="material-icons" aria-hidden="true">assignment</i></span>
+      <div>
+        <h2 class="h3" id="dashboard-forms-title">Forms</h2>
+        <p>Collect submissions from any HTML form. Get them by email or webhook.</p>
+      </div>
+    </div>
+
+    <%= if Enum.any?(@forms) do %>
+      <ul class="element-panel__list">
+        <%= for form <- dashboard_items(@forms) do %>
+          <li>
+            <%= link form.name, to: Routes.form_show_path(@conn, :show, form) %>
+            <%= link count_label(form.response_count, "response", "responses"),
+                  to: Routes.form_form_responses_path(@conn, :index, form),
+                  class: "element-panel__stat" %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="element-panel__actions">
+        <%= link to: Routes.form_index_path(@conn, :new), class: "button button--sm" do %>
+          <i class="material-icons">add</i> New form
+        <% end %>
+        <%= link (if more_count(@forms) > 0, do: "See all #{length(@forms)} forms", else: "Manage forms"),
+              to: Routes.form_index_path(@conn, :index) %>
+      </div>
+    <% else %>
+      <div class="element-panel__actions">
+        <%= link "Create your first form", to: Routes.form_index_path(@conn, :new), class: "button button--cta" %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="element-panel" id="dashboard-comments" aria-labelledby="dashboard-comments-title">
+    <div class="element-panel__header">
+      <span class="element-icon"><i class="material-icons" aria-hidden="true">forum</i></span>
+      <div>
+        <h2 class="h3" id="dashboard-comments-title">Comments</h2>
+        <p>Let visitors comment on your pages, with optional approval before comments go live.</p>
+      </div>
+    </div>
+
+    <%= if Enum.any?(@comment_sites) do %>
+      <ul class="element-panel__list">
+        <%= for site <- dashboard_items(@comment_sites) do %>
+          <li>
+            <%= link site.name, to: Routes.comment_site_show_path(@conn, :show, site) %>
+            <%= link to: Routes.comment_site_comments_path(@conn, :index, site), class: "element-panel__stat" do %>
+              <%= count_label(site.comment_count, "comment", "comments") %>
+              <%= if site.pending_count > 0 do %>
+                <span class="badge"><%= site.pending_count %> to review</span>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="element-panel__actions">
+        <%= link to: Routes.comment_site_index_path(@conn, :new), class: "button button--sm" do %>
+          <i class="material-icons">add</i> New comment site
+        <% end %>
+        <%= link (if more_count(@comment_sites) > 0, do: "See all #{length(@comment_sites)} sites", else: "Manage comments"),
+              to: Routes.comment_site_index_path(@conn, :index) %>
+      </div>
+    <% else %>
+      <div class="element-panel__actions">
+        <%= link "Add comments to a site", to: Routes.comment_site_index_path(@conn, :new), class: "button button--cta" %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="element-panel" id="dashboard-cart" aria-labelledby="dashboard-cart-title">
+    <div class="element-panel__header">
+      <span class="element-icon"><i class="material-icons" aria-hidden="true">shopping_cart</i></span>
+      <div>
+        <h2 class="h3" id="dashboard-cart-title">Cart</h2>
+        <p>Sell products from your Stripe account with a drop-in shopping cart.</p>
+      </div>
+    </div>
+
+    <%= if Enum.any?(@stores) do %>
+      <ul class="element-panel__list">
+        <%= for store <- dashboard_items(@stores) do %>
+          <li><%= link store.name, to: Routes.store_show_path(@conn, :show, store) %></li>
+        <% end %>
+      </ul>
+      <div class="element-panel__actions">
+        <%= link (if more_count(@stores) > 0, do: "See all #{length(@stores)} stores", else: "Manage stores"),
+              to: Routes.store_index_path(@conn, :index) %>
+        <%= link "Stripe accounts", to: Routes.stripe_account_path(@conn, :index) %>
+      </div>
+    <% else %>
+      <div class="element-panel__actions">
+        <%= link "Set up a store", to: Routes.store_index_path(@conn, :index), class: "button button--sm" %>
+        <span class="u-text-sm">Requires a Stripe account</span>
+      </div>
+    <% end %>
+  </section>
+</div>

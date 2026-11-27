@@ -19,7 +19,7 @@ defmodule LaunchCartWeb.UserRegistrationControllerTest do
 
     test "redirects if already logged in", %{conn: conn} do
       conn = conn |> log_in_user(insert(:user)) |> get(Routes.user_registration_path(conn, :new))
-      assert redirected_to(conn) == "/stripe_accounts"
+      assert redirected_to(conn) == "/"
     end
   end
 

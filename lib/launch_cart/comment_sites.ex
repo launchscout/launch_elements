@@ -27,6 +27,34 @@ defmodule LaunchCart.CommentSites do
   end
 
   @doc """
+  Lists a user's comment sites with `comment_count` and `pending_count`
+  (comments not yet approved) filled in.
+  """
+  def list_comment_sites_with_counts(%User{id: user_id}) do
+    counts =
+      from c in LaunchCart.Comments.Comment,
+        group_by: c.comment_site_id,
+        select: %{
+          comment_site_id: c.comment_site_id,
+          total: count(c.id),
+          pending: filter(count(c.id), not c.approved)
+        }
+
+    Repo.all(
+      from site in CommentSite,
+        where: site.user_id == ^user_id,
+        left_join: c in subquery(counts),
+        on: c.comment_site_id == site.id,
+        order_by: [asc: site.name],
+        select_merge: %{
+          comment_count: coalesce(c.total, 0),
+          pending_count:
+            fragment("CASE WHEN ? THEN ? ELSE 0 END", site.requires_approval, coalesce(c.pending, 0))
+        }
+    )
+  end
+
+  @doc """
   Gets a single comment_site.
 
   Raises `Ecto.NoResultsError` if the Comment site does not exist.

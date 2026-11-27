@@ -10,6 +10,8 @@ defmodule LaunchCart.CommentSites.CommentSite do
     field :name, :string
     field :url, :string
     field :requires_approval, :boolean, default: false
+    field :comment_count, :integer, virtual: true, default: 0
+    field :pending_count, :integer, virtual: true, default: 0
     belongs_to :user, User
     has_many :comments, Comment
 

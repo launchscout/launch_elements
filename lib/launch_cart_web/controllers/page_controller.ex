@@ -5,6 +5,15 @@ defmodule LaunchCartWeb.PageController do
   alias LaunchCart.Carts
   alias LaunchCart.Stores
 
+  def index(%{assigns: %{current_user: %LaunchCart.Accounts.User{} = user}} = conn, _params) do
+    render(conn, "dashboard.html",
+      page_title: "Dashboard",
+      forms: LaunchCart.Forms.list_forms(user),
+      comment_sites: LaunchCart.CommentSites.list_comment_sites_with_counts(user),
+      stores: Stores.list_stores(user)
+    )
+  end
+
   def index(conn, _params) do
     render(conn, "index.html")
   end

@@ -33,7 +33,7 @@ defmodule LaunchCart.Products do
   end
 
   defp fetch_stripe_price(params, options) do
-    func = Application.get_env(:launch_cart, :get_stripe_price, &Stripe.Price.retrieve/2)
+    func = Application.get_env(:launch_cart, :get_stripe_price, &LaunchCart.StripeApi.retrieve_price/2)
     case func.(params, options) do
       {:ok, %Stripe.Price{id: price_id, unit_amount: cents, product: product}} ->
         cached_product = %{id: price_id, amount: cents, product: product}
@@ -44,12 +44,12 @@ defmodule LaunchCart.Products do
   end
 
   defp fetch_stripe_products(params, options) do
-    func = Application.get_env(:launch_cart, :list_stripe_products, &Stripe.Product.list/2)
+    func = Application.get_env(:launch_cart, :list_stripe_products, &LaunchCart.StripeApi.list_products/2)
     func.(params, options)
   end
 
   defp fetch_stripe_prices(params, options) do
-    func = Application.get_env(:launch_cart, :list_stripe_prices, &Stripe.Price.list/2)
+    func = Application.get_env(:launch_cart, :list_stripe_prices, &LaunchCart.StripeApi.list_prices/2)
     func.(params, options)
   end
 end

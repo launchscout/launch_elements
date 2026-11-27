@@ -259,7 +259,7 @@ defmodule LaunchCart.Forms do
   end
 
   defp send_web_hook(%WebHook{url: url}, response) do
-    HTTPoison.post! url, Jason.encode!(response), [{"Content-Type", "application/json"}]
+    Req.post!(url, json: response, retry: false)
   end
 
   defp send_emails(form_emails, response) do

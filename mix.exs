@@ -60,11 +60,11 @@ defmodule LaunchCart.MixProject do
       {:phoenix_live_dashboard, "~> 0.9.1"},
       {:plug_cowboy, "~> 2.5"},
       {:postgrex, ">= 0.0.0"},
-      {:stripity_stripe, "~> 2.17.1"},
-      {:swoosh, "~> 1.3"},
+      {:stripity_stripe, "~> 3.3"},
+      {:swoosh, "~> 1.30"},
       {:telemetry_metrics, "~> 0.6"},
       {:telemetry_poller, "~> 1.0"},
-      {:httpoison, ">= 0.0.0"},
+      {:req, "~> 0.7"},
       {:live_elements, "~> 0.2.4"},
       {:phoenix_test_playwright, "~> 0.19.0", only: :test, runtime: false}
     ]

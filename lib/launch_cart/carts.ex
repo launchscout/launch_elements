@@ -8,13 +8,13 @@ defmodule LaunchCart.Carts do
   @create_checkout_session Application.compile_env(
                              :launch_cart,
                              :create_checkout_session,
-                             &Stripe.Session.create/2
+                             &LaunchCart.StripeApi.create_checkout_session/2
                            )
 
   @get_checkout_session Application.compile_env(
                           :launch_cart,
                           :get_checkout_session,
-                          &Stripe.Session.retrieve/2
+                          &LaunchCart.StripeApi.retrieve_checkout_session/2
                         )
 
   alias LaunchCart.Repo
@@ -48,7 +48,7 @@ defmodule LaunchCart.Carts do
          } = cart
        ) do
     case @get_checkout_session.(session_id, connect_account: stripe_id) do
-      {:ok, %Stripe.Session{} = session} ->
+      {:ok, %Stripe.Checkout.Session{} = session} ->
         Cart.checkout_changeset(cart, session) |> Repo.update()
 
       {:error, error} ->

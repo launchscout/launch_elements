@@ -10,7 +10,7 @@ defmodule LaunchCart.StripeAccounts do
   alias LaunchCart.StripeAccounts.StripeAccount
 
   def fetch_stripe_account(id) do
-    func = Application.get_env(:launch_cart, :get_stripe_account, &Stripe.Account.retrieve/1)
+    func = Application.get_env(:launch_cart, :get_stripe_account, &LaunchCart.StripeApi.retrieve_account/1)
     func.(id)
   end
 

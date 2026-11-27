@@ -1,5 +1,5 @@
 require Protocol
-Protocol.derive(Jason.Encoder, Stripe.Session, only: [:id, :status, :url])
+Protocol.derive(Jason.Encoder, Stripe.Checkout.Session, only: [:id, :status, :url])
 defmodule LaunchCart.Carts.Cart do
 
   @derive {Jason.Encoder, except: [:__meta__, :store]}
@@ -33,9 +33,9 @@ defmodule LaunchCart.Carts.Cart do
     |> cast(%{status: status_for(checkout_session), checkout_session: checkout_session}, [:status, :checkout_session])
   end
 
-  defp status_for(%Stripe.Session{status: "open"}), do: :checkout_started
-  defp status_for(%Stripe.Session{status: "complete"}), do: :checkout_complete
-  defp status_for(%Stripe.Session{status: "expired"}), do: :checkout_expired
-  defp status_for(%Stripe.Session{}), do: :checkout_started
+  defp status_for(%Stripe.Checkout.Session{status: "open"}), do: :checkout_started
+  defp status_for(%Stripe.Checkout.Session{status: "complete"}), do: :checkout_complete
+  defp status_for(%Stripe.Checkout.Session{status: "expired"}), do: :checkout_expired
+  defp status_for(%Stripe.Checkout.Session{}), do: :checkout_started
 
 end

@@ -5,12 +5,8 @@ defmodule LaunchCart.Test.FakeLaunch do
       id: "price_123",
       product: %Stripe.Product{
         active: true,
-        attributes: [],
-        caption: nil,
         created: 1_664_649_973,
-        deactivate_on: nil,
         default_price: "price_1LoAhVKFGxMzGbgkUgrHPg0z",
-        deleted: nil,
         description: "Awww cuuute wah wah wah babies",
         id: "price_123",
         images: [
@@ -35,12 +31,8 @@ defmodule LaunchCart.Test.FakeLaunch do
       id: "price_456",
       product: %Stripe.Product{
         active: true,
-        attributes: [],
-        caption: nil,
         created: 1_664_649_973,
-        deactivate_on: nil,
         default_price: "price_1LoAhVKFGxMzGbgkUgrHPg0z",
-        deleted: nil,
         description: "Put liquid in it. Or don't its up to you",
         id: "prod_456",
         images: [
@@ -75,7 +67,7 @@ defmodule LaunchCart.Test.FakeLaunch do
         connect_account: "acc_valid_account"
       ) do
     {:ok,
-     %Stripe.Session{
+     %Stripe.Checkout.Session{
        id: "cs_test_a1iJRREh0dhvx6feR1F3Z8zQ0bkAbmkrIP6kdY2WsV6Yoa5pcS14JeCwsv",
        object: "checkout.session",
        after_expiration: nil,
@@ -107,10 +99,8 @@ defmodule LaunchCart.Test.FakeLaunch do
        phone_number_collection: %{enabled: false},
        recovered_from: nil,
        setup_intent: nil,
-       shipping: nil,
        shipping_address_collection: nil,
        shipping_options: [],
-       shipping_rate: nil,
        status: "open",
        submit_type: nil,
        subscription: nil,
@@ -231,7 +221,6 @@ defmodule LaunchCart.Test.FakeLaunch do
        country: "US",
        created: 1_666_739_353,
        default_currency: "usd",
-       deleted: nil,
        details_submitted: true,
        email: "superchrisnelson@gmail.com",
        external_accounts: %Stripe.List{
@@ -249,7 +238,6 @@ defmodule LaunchCart.Test.FakeLaunch do
              currency: "usd",
              customer: nil,
              default_for_currency: true,
-             deleted: nil,
              fingerprint: "chCBVOWckAXnsDWr",
              last4: "6789",
              metadata: %{},
@@ -321,12 +309,8 @@ defmodule LaunchCart.Test.FakeLaunch do
            id: "prod_123",
            object: "product",
            active: true,
-           attributes: [],
-           caption: nil,
            created: 1_664_649_973,
-           deactivate_on: nil,
            default_price: "price_123",
-           deleted: nil,
            description: "Awww cuuute wah wah wah babies",
            images: [
              "https://files.stripe.com/links/MDB8YWNjdF8xSTQ2a3FLRkd4TXpHYmdrfGZsX3Rlc3Rfa2psMk5KcERPelRWeGp3OVpDT1oxcXhE004CuzJnnL"
@@ -346,12 +330,8 @@ defmodule LaunchCart.Test.FakeLaunch do
            id: "prod_345",
            object: "product",
            active: true,
-           attributes: [],
-           caption: nil,
            created: 1_664_648_447,
-           deactivate_on: nil,
            default_price: "price_1LoAItKFGxMzGbgkER0DuC94",
-           deleted: nil,
            description: "There's a lid and stuff.",
            images: [
              "https://files.stripe.com/links/MDB8YWNjdF8xSTQ2a3FLRkd4TXpHYmdrfGZsX3Rlc3RfUVdWbGlCdlJxMGdFclFWWEVySUcwWHlB00iYAtmJMM"
@@ -371,12 +351,8 @@ defmodule LaunchCart.Test.FakeLaunch do
            id: "pins",
            object: "product",
            active: true,
-           attributes: ["set"],
-           caption: nil,
            created: 1_609_344_091,
-           deactivate_on: [],
            default_price: nil,
-           deleted: nil,
            description: nil,
            images: [],
            livemode: false,
@@ -394,12 +370,8 @@ defmodule LaunchCart.Test.FakeLaunch do
            id: "increment",
            object: "product",
            active: true,
-           attributes: ["issue"],
-           caption: nil,
            created: 1_609_344_091,
-           deactivate_on: [],
            default_price: nil,
-           deleted: nil,
            description: nil,
            images: [],
            livemode: false,
@@ -417,12 +389,8 @@ defmodule LaunchCart.Test.FakeLaunch do
            id: "shirt",
            object: "product",
            active: true,
-           attributes: ["size", "gender"],
-           caption: nil,
            created: 1_609_344_091,
-           deactivate_on: [],
            default_price: nil,
-           deleted: nil,
            description: nil,
            images: [],
            livemode: false,
@@ -487,7 +455,6 @@ defmodule LaunchCart.Test.FakeLaunch do
            tax_behavior: "exclusive",
            tiers: nil,
            tiers_mode: nil,
-           transform_lookup_key: nil,
            transform_quantity: nil,
            type: "one_time",
            unit_amount: 1100,
@@ -509,7 +476,6 @@ defmodule LaunchCart.Test.FakeLaunch do
            tax_behavior: "exclusive",
            tiers: nil,
            tiers_mode: nil,
-           transform_lookup_key: nil,
            transform_quantity: nil,
            type: "one_time",
            unit_amount: 1100,
@@ -546,16 +512,16 @@ defmodule LaunchCart.Test.FakeLaunch do
   end
 
   def get_session("sess_expired", connect_account: _account) do
-    {:ok, %Stripe.Session{status: "expired"}}
+    {:ok, %Stripe.Checkout.Session{status: "expired"}}
   end
 
   def get_session("sess_nil_status", connect_account: _account) do
-    {:ok, %Stripe.Session{status: nil}}
+    {:ok, %Stripe.Checkout.Session{status: nil}}
   end
 
   def get_session("sess_complete", connect_account: _account) do
     {:ok,
-     %Stripe.Session{
+     %Stripe.Checkout.Session{
        id: "cs_test_b1ktEfe4UAFQzlx7WK5z1sALwSy8rC50J0TXUS4uZUhhogzTRmEUSQ3i6S",
        object: "checkout.session",
        after_expiration: nil,
@@ -601,20 +567,8 @@ defmodule LaunchCart.Test.FakeLaunch do
        phone_number_collection: %{enabled: false},
        recovered_from: nil,
        setup_intent: nil,
-       shipping: %{
-         address: %{
-           city: "Cincinnati",
-           country: "US",
-           line1: "641 Evangeline Rd",
-           line2: nil,
-           postal_code: "45240",
-           state: "OH"
-         },
-         name: "Christopher C Nelson"
-       },
        shipping_address_collection: %{allowed_countries: ["US"]},
        shipping_options: [],
-       shipping_rate: nil,
        status: "complete",
        submit_type: nil,
        subscription: nil,
@@ -642,12 +596,8 @@ defmodule LaunchCart.Test.FakeLaunch do
          id: "prod_NI3uWJAbmr03eA",
          object: "product",
          active: true,
-         attributes: [],
-         caption: nil,
          created: 1_675_448_074,
-         deactivate_on: nil,
          default_price: "price_1MXTmRCOWcOFl6axhVFX7Bab",
-         deleted: nil,
          description: "Can't believe My New House",
          images: [
            "https://files.stripe.com/links/MDB8YWNjdF8xTVZKdXNDT1djT0ZsNmF4fGZsX3Rlc3RfSkxhTmR6S0U2ZThob0VRbDJlRTBLdWdv00q6tLiBlW"
@@ -667,7 +617,6 @@ defmodule LaunchCart.Test.FakeLaunch do
        tax_behavior: "unspecified",
        tiers: nil,
        tiers_mode: nil,
-       transform_lookup_key: nil,
        transform_quantity: nil,
        type: "one_time",
        unit_amount: 10_000_000,

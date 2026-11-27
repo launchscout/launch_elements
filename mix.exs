@@ -38,7 +38,7 @@ defmodule LaunchCart.MixProject do
       {:cachex, "~> 3.4.0"},
       {:cors_plug, "~> 3.0"},
       {:dart_sass, "~> 0.5", runtime: Mix.env() == :dev},
-      {:ecto_sql, "~> 3.10.2"},
+      {:ecto_sql, "~> 3.14"},
       {:esbuild, "~> 0.4", runtime: Mix.env() == :dev},
       {:ex_machina, "~> 2.7.0"},
       # The released Faker 0.18.0 contains string literals rejected by Elixir 1.20.

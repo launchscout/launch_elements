@@ -9,6 +9,10 @@ processes = []
 [deploy]
   release_command = "/app/bin/migrate"
 
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
 [env]
   PHX_HOST = "elements.launchscout.com"
   PORT = "8080"

@@ -25,7 +25,7 @@ defmodule LaunchCartWeb.Features.WebHooksTest do
     |> fill_in("Name", with: "My new webhook")
     |> fill_in("URL", with: "http://www.cnn.com")
     |> click_button("Save")
-    |> assert_has("web-hooks td", text: "My new webhook")
+    |> assert_has("web-hooks li", text: "My new webhook")
 
     assert [%{description: "My new webhook", url: "http://www.cnn.com"}] =
              Forms.get_form!(form.id).web_hooks
@@ -48,7 +48,7 @@ defmodule LaunchCartWeb.Features.WebHooksTest do
     context.conn
     |> reload_page()
     |> wait_for_liveview()
-    |> assert_has("web-hooks td", text: "Zapier")
+    |> assert_has("web-hooks li", text: "Zapier")
     |> click("web-hooks button", "Remove")
     |> assert_has("web-hooks .empty", text: "No webhooks yet")
 

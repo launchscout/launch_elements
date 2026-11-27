@@ -15,7 +15,7 @@ body {
         grid-area: main;
         margin-right: auto;
         margin-left: auto;
-        max-width: 50rem;
+        max-width: 80rem;
         padding: 0 $space-lg $space-lg;
         width: 100vw;
     }
@@ -41,7 +41,7 @@ section h1 {
 
 .usage-layout {
     display: grid;
-        grid-template-columns: 1fr minmax(0, 2.5fr);
+        grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
         gap: $space-lg;
 
     @media screen and (max-width: $screen-tablet) {

@@ -26,8 +26,8 @@ defmodule LaunchCartWeb.Features.FormEmailTest do
     |> fill_in("Send submissions to", with: "chris@foo.bar")
     |> fill_in("Subject line", with: "An email", exact: false)
     |> click_button("Save")
-    |> assert_has("form-emails td", text: "chris@foo.bar")
-    |> assert_has("form-emails td", text: "An email")
+    |> assert_has("form-emails li", text: "chris@foo.bar")
+    |> assert_has("form-emails li", text: "An email")
 
     assert [%{email: "chris@foo.bar", subject: "An email"}] = Forms.get_form!(form.id).form_emails
   end
@@ -51,8 +51,8 @@ defmodule LaunchCartWeb.Features.FormEmailTest do
     |> click("form-emails button", "Edit")
     |> fill_in("Send submissions to", with: "new@foo.bar")
     |> click_button("Save")
-    |> assert_has("form-emails td", text: "new@foo.bar")
-    |> refute_has("form-emails td", text: "old@foo.bar")
+    |> assert_has("form-emails li", text: "new@foo.bar")
+    |> refute_has("form-emails li", text: "old@foo.bar")
     |> click("form-emails button", "Remove")
     |> assert_has("form-emails .empty", text: "Nobody is getting emails yet")
 

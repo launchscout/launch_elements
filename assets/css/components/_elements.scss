@@ -61,6 +61,7 @@
 .element-panels {
     display: grid;
     gap: $space-lg;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
     margin-top: $space-lg;
 }
 
@@ -68,6 +69,8 @@
     background-color: $white;
     border: 1px solid $gray-light;
     border-radius: $border-radius * 2;
+    display: flex;
+    flex-direction: column;
     padding: $space-lg;
 
     & + & {
@@ -121,7 +124,8 @@
         display: flex;
         flex-wrap: wrap;
         gap: $space-sm $space-lg;
-        margin-top: $space-md;
+        margin-top: auto;
+        padding-top: $space-md;
     }
 }
 

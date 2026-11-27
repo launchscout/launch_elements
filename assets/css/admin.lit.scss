@@ -58,42 +58,50 @@
   color: $color-primary;
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
+// Stacked list of configured items (emails, webhooks). Stacks the detail line under
+// the primary label so it stays readable in a narrow panel.
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 
-  th, td {
-    padding: $space-xs $space-xxs;
-    text-align: left;
-    vertical-align: middle;
+  // Actions sit beside the text when there's room, and drop below it in a narrow panel.
+  li {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xxs $space-sm;
+    padding: $space-sm 0;
   }
 
-  th {
-    border-bottom: 2px solid $gray-light;
-    color: $gray-dark;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-bold;
-  }
-
-  tr + tr td {
+  li + li {
     border-top: 1px solid $gray-light;
   }
 
-  td.primary {
-    font-weight: $font-weight-bold;
-    word-break: break-all;
+  .item-list__text {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: $space-xxs;
+    min-width: 0;
   }
 
-  td.secondary {
+  .primary {
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  .secondary {
     color: $gray-dark;
     font-size: $font-size-sm;
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
 
-  td.actions {
-    text-align: right;
-    white-space: nowrap;
-    width: 1px;
+  .actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: $space-xxs;
+    margin-left: -$space-xs; // line up the link text with the item text when wrapped
   }
 }
 

@@ -62,27 +62,20 @@ export class FormEmailsElement extends LitElement {
         </div>
 
         ${this.formEmails.length > 0 ? html`
-          <table>
-            <thead>
-              <tr>
-                <th>Send to</th>
-                <th>Subject</th>
-                <th><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${this.formEmails.map(formEmail => html`
-                <tr>
-                  <td class="primary">${formEmail.email}</td>
-                  <td class="secondary">${formEmail.subject || 'New form submission'}</td>
-                  <td class="actions">
-                    <button class="button-link" @click=${() => this.editFormEmail(formEmail)}>Edit</button>
-                    <button class="button-link danger" @click=${() => this.deleteFormEmail(formEmail)}>Remove</button>
-                  </td>
-                </tr>
-              `)}
-            </tbody>
-          </table>
+          <ul class="item-list">
+            ${this.formEmails.map(formEmail => html`
+              <li>
+                <div class="item-list__text">
+                  <span class="primary">${formEmail.email}</span>
+                  <span class="secondary">Subject: ${formEmail.subject || 'New form submission'}</span>
+                </div>
+                <div class="actions">
+                  <button class="button-link" @click=${() => this.editFormEmail(formEmail)}>Edit</button>
+                  <button class="button-link danger" @click=${() => this.deleteFormEmail(formEmail)}>Remove</button>
+                </div>
+              </li>
+            `)}
+          </ul>
         ` : html`
           <p class="empty">Nobody is getting emails yet.</p>
         `}

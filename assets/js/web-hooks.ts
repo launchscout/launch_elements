@@ -62,27 +62,20 @@ class WebHooksElement extends LitElement {
         </div>
 
         ${this.webHooks.length > 0 ? html`
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>URL</th>
-                <th><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${this.webHooks.map(webHook => html`
-                <tr>
-                  <td class="primary">${webHook.description}</td>
-                  <td class="secondary">${webHook.url}</td>
-                  <td class="actions">
-                    <button class="button-link" @click=${() => this.editWebHook(webHook)}>Edit</button>
-                    <button class="button-link danger" @click=${() => this.deleteWebHook(webHook)}>Remove</button>
-                  </td>
-                </tr>
-              `)}
-            </tbody>
-          </table>
+          <ul class="item-list">
+            ${this.webHooks.map(webHook => html`
+              <li>
+                <div class="item-list__text">
+                  <span class="primary">${webHook.description}</span>
+                  <span class="secondary">${webHook.url}</span>
+                </div>
+                <div class="actions">
+                  <button class="button-link" @click=${() => this.editWebHook(webHook)}>Edit</button>
+                  <button class="button-link danger" @click=${() => this.deleteWebHook(webHook)}>Remove</button>
+                </div>
+              </li>
+            `)}
+          </ul>
         ` : html`
           <p class="empty">No webhooks yet.</p>
         `}

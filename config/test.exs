@@ -44,9 +44,12 @@ config :phoenix, :plug_init_mode, :runtime
 
 config :launch_cart, :sandbox, Ecto.Adapters.SQL.Sandbox
 
-config :wallaby,
+config :phoenix_test,
   otp_app: :launch_cart,
-  base_url: "http://localhost:4002",
-  chromedriver:
-    [binary: System.get_env("CHROME_PATH"), path: System.get_env("CHROMEDRIVER_PATH")]
-    |> Enum.reject(fn {_key, value} -> is_nil(value) end)
+  playwright: [
+    browser_pool: :chromium,
+    browser_pools: [[id: :chromium, browser: :chromium]],
+    # Set PW_TRACE=true / PW_SCREENSHOT=true to capture debugging artifacts for failures
+    trace: System.get_env("PW_TRACE", "false") in ~w(t true),
+    screenshot: System.get_env("PW_SCREENSHOT", "false") in ~w(t true)
+  ]

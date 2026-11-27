@@ -88,7 +88,12 @@ defmodule LaunchCartWeb do
   defp view_helpers do
     quote do
       # Use all HTML functionality (forms, tags, etc)
-      use Phoenix.HTML
+      import Phoenix.HTML
+      # Form/link/tag helpers that moved out of phoenix_html in 4.0
+      import PhoenixHTMLHelpers.Form
+      import PhoenixHTMLHelpers.Link
+      import PhoenixHTMLHelpers.Tag
+      import PhoenixHTMLHelpers.Format
       import Phoenix.Component
 
       # Import LiveView and .heex helpers (live_render, live_patch, <.form>, etc)

@@ -1,6 +1,7 @@
 defmodule LaunchCartWeb.Features.LaunchCommentsTest do
-  use ExUnit.Case, async: false
-  use Wallaby.Feature
+  use PhoenixTest.Playwright.Case, async: false
+
+  import LaunchCart.Factory
 
   alias LaunchCart.Repo
   alias LaunchCart.CommentSites
@@ -8,66 +9,65 @@ defmodule LaunchCartWeb.Features.LaunchCommentsTest do
   alias LaunchCartWeb.Endpoint
   alias LaunchCartWeb.Router.Helpers, as: Routes
 
-  import Wallaby.Query
-  import LaunchCart.Factory
-
   setup do
     comment_site = insert(:comment_site, requires_approval: false)
     {:ok, %{comment_site: comment_site}}
   end
 
-  feature "adds a comment", %{session: session, comment_site: comment_site} do
-    session
+  defp add_comment(conn, author, text) do
+    conn
+    |> fill_in("Author", with: author)
+    |> fill_in("Comment", with: text)
+    |> click_button("Add Comment")
+  end
+
+  test "adds a comment", %{conn: conn, comment_site: comment_site} do
+    conn
     |> visit("/fake_comment_site/#{comment_site.id}")
-    |> find(css("launch-comments"))
-    |> shadow_root()
-    |> fill_in(css("#author"), with: "Bob")
-    |> fill_in(css("#comment"), with: "Has sumpin to say")
-    |> click(css("button"))
-    |> assert_has(css("div[part='comment-text']", text: "Has sumpin to say"))
+    |> add_comment("Bob", "Has sumpin to say")
+    |> assert_has("[part=comment-text]", text: "Has sumpin to say")
 
     assert %{comments: [%{comment: "Has sumpin to say", author: "Bob"}]} =
              CommentSites.get_comment_site!(comment_site.id) |> Repo.preload(:comments)
   end
 
-  feature "comments can require approval", %{session: session} do
+  test "comments can require approval", %{conn: conn} do
     comment_site = insert(:comment_site, requires_approval: true)
-    session
+
+    conn
     |> visit("/fake_comment_site/#{comment_site.id}")
-    |> find(css("launch-comments"))
-    |> shadow_root()
-    |> assert_has(css("slot[name=approval-notice] > div", text: "Your comments will appear after approval"))
-    |> fill_in(css("#author"), with: "Bob")
-    |> fill_in(css("#comment"), with: "Has sumpin to say")
-    |> click(css("button"))
-    |> refute_has(css("div[part='comment-text']", text: "Has sumpin to say"))
+    |> assert_has("launch-comments", text: "Your comments will appear after approval")
+    |> add_comment("Bob", "Has sumpin to say")
+    |> assert_has("[part=author-input]", value: "")
+    |> refute_has("[part=comment-text]", text: "Has sumpin to say")
 
     assert %{comments: [%{comment: "Has sumpin to say", author: "Bob", approved: false}]} =
              CommentSites.get_comment_site!(comment_site.id) |> Repo.preload(:comments)
   end
 
-  feature "comments appear as they are approved", %{session: session} do
+  test "comments appear as they are approved", %{conn: conn} do
     comment_site = insert(:comment_site, requires_approval: true)
-    session = session
-    |> visit("/fake_comment_site/#{comment_site.id}")
-    |> find(css("launch-comments"))
-    |> shadow_root()
-    |> fill_in(css("#author"), with: "Bob")
-    |> fill_in(css("#comment"), with: "Has sumpin to say")
-    |> click(css("button"))
-    |> refute_has(css("div[part='comment-text']", text: "Has sumpin to say"))
+
+    conn =
+      conn
+      |> visit("/fake_comment_site/#{comment_site.id}")
+      |> add_comment("Bob", "Has sumpin to say")
+      |> assert_has("[part=author-input]", value: "")
+      |> refute_has("[part=comment-text]", text: "Has sumpin to say")
 
     %{comments: [comment]} =
       CommentSites.get_comment_site!(comment_site.id) |> Repo.preload(:comments)
+
     {:ok, _} = Comments.update_comment(comment, %{approved: true})
 
-    session |> assert_has(css("div[part='comment-text']", text: "Has sumpin to say"))
+    assert_has(conn, "[part=comment-text]", text: "Has sumpin to say")
   end
 
-  feature "sees new comments as they are created", %{session: session, comment_site: comment_site} do
-    session =
-      session
+  test "sees new comments as they are created", %{conn: conn, comment_site: comment_site} do
+    conn =
+      conn
       |> visit("/fake_comment_site/#{comment_site.id}")
+      |> assert_has("[part=form]")
 
     {:ok, _comment} =
       Comments.create_comment(%{
@@ -77,19 +77,14 @@ defmodule LaunchCartWeb.Features.LaunchCommentsTest do
         comment: "is so great that you are lucky to have her."
       })
 
-    session
-    |> find(css("launch-comments"))
-    |> shadow_root()
-    |> assert_has(css("div[part='comment-text']", text: "is so great"))
+    assert_has(conn, "[part=comment-text]", text: "is so great")
   end
 
-  feature "sees comments for current page url only", %{
-    session: session,
-    comment_site: comment_site
-  } do
-    session =
-      session
+  test "sees comments for current page url only", %{conn: conn, comment_site: comment_site} do
+    conn =
+      conn
       |> visit("/fake_comment_site/#{comment_site.id}")
+      |> assert_has("[part=form]")
 
     {:ok, _comment} =
       Comments.create_comment(%{
@@ -107,10 +102,8 @@ defmodule LaunchCartWeb.Features.LaunchCommentsTest do
         comment: "is pretty good."
       })
 
-    session
-    |> find(css("launch-comments"))
-    |> shadow_root()
-    |> assert_has(css("div[part='comment-text']", text: "is so great"))
-    |> refute_has(css("div[part='comment-text']", text: "is pretty good"))
+    conn
+    |> assert_has("[part=comment-text]", text: "is so great")
+    |> refute_has("[part=comment-text]", text: "is pretty good")
   end
 end

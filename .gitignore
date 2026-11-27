@@ -40,3 +40,7 @@ npm-debug.log
 /assets/node_modules/
 
 *.secret.exs
+
+# Playwright feature test artifacts
+/screenshots/
+/traces/

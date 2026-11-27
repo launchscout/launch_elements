@@ -52,7 +52,8 @@ defmodule LaunchCart.MixProject do
       {:mix_test_watch, "~> 1.0", only: [:dev, :test], runtime: false},
       {:phoenix, "~> 1.7.1"},
       {:phoenix_ecto, "~> 4.4"},
-      {:phoenix_html, "~> 3.3"},
+      {:phoenix_html, "~> 4.1"},
+      {:phoenix_html_helpers, "~> 1.0"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_live_view, "~> 1.2.13"},
@@ -65,11 +66,7 @@ defmodule LaunchCart.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:httpoison, ">= 0.0.0"},
       {:live_elements, "~> 0.2.4"},
-      {:wallaby, "~> 0.30.2",
-       git: "https://github.com/launchscout/wallaby.git",
-       branch: "shadow-dom",
-       runtime: false,
-       only: :test}
+      {:phoenix_test_playwright, "~> 0.19.0", only: :test, runtime: false}
     ]
   end
 

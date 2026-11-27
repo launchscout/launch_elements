@@ -68,12 +68,26 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
 
-      # Uses the Chrome and ChromeDriver preinstalled on the runner image;
-      # CHROMEWEBDRIVER is set by the image and points at the chromedriver dir.
+      # Browser feature tests use PhoenixTest Playwright; install the Chromium
+      # build that matches the pinned playwright npm package.
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+        working-directory: assets
+
+      # On failure, re-run only the failed tests with Playwright traces and
+      # screenshots enabled, and upload them for debugging.
       - name: Run Elixir Tests
-        run: CHROMEDRIVER_PATH="$CHROMEWEBDRIVER/chromedriver" mix test
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
+        run: mix test || if [[ $? = 2 ]]; then PW_TRACE=true PW_SCREENSHOT=true mix test --failed; else false; fi
+
+      - name: Upload Playwright Artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            screenshots/
+            traces/
+          if-no-files-found: ignore
 
   deploy:
     needs: test

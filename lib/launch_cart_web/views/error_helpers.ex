@@ -3,7 +3,7 @@ defmodule LaunchCartWeb.ErrorHelpers do
   Conveniences for translating and building error messages.
   """
 
-  use Phoenix.HTML
+  import PhoenixHTMLHelpers.Tag
 
   @doc """
   Generates tag for inlined form input errors.

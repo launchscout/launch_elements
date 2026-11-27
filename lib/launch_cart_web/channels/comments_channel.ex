@@ -27,6 +27,7 @@ defmodule LaunchCartWeb.CommentsChannel do
   def handle_event("add_comment", comment_params, state) do
     case Comments.create_comment(comment_params) do
       {:ok, comment} -> {:reply, [%Event{name: "comment_added", detail: comment}], state}
+      {:error, _changeset} -> {:noreply, state}
     end
   end
 
@@ -37,6 +38,11 @@ defmodule LaunchCartWeb.CommentsChannel do
 
   @impl true
   def handle_message({:comment_updated, comment}, %{url: url} = state) do
+    {:noreply, state |> Map.put(:comments, Comments.list_comments(comment.comment_site_id, url))}
+  end
+
+  @impl true
+  def handle_message({:comment_deleted, comment}, %{url: url} = state) do
     {:noreply, state |> Map.put(:comments, Comments.list_comments(comment.comment_site_id, url))}
   end
 

@@ -10,25 +10,31 @@
     phx-submit="save">
 
     <div class="input-group">
-      <%= label f, :name %>
+      <%= label f, :name, "Site name" %>
       <%= error_tag f, :name %>
-      <%= text_input f, :name %>
+      <%= text_input f, :name, placeholder: "e.g. My blog", autofocus: true, phx_debounce: "300" %>
+      <p class="input-group__hint">Only you see this.</p>
     </div>
 
     <div class="input-group">
-      <%= label f, :url %>
+      <%= label f, :url, "Website address" %>
       <%= error_tag f, :url %>
-      <%= text_input f, :url %>
+      <%= url_input f, :url, placeholder: "https://myblog.com", phx_debounce: "300" %>
+      <p class="input-group__hint">The site where you'll add comments. Used to label it in your dashboard and emails.</p>
     </div>
 
-    <div class="input-group">
-      <%= label f, :requires_approval %>
-      <%= error_tag f, :requires_approval %>
+    <div class="input-group input-group--checkbox">
       <%= checkbox f, :requires_approval %>
+      <div>
+        <%= label f, :requires_approval, "Review comments before they're published" %>
+        <p class="input-group__hint">
+          New comments stay hidden until you approve them. You'll get an email for each one.
+        </p>
+      </div>
     </div>
 
     <div class="form__actions">
-      <%= submit "Save", phx_disable_with: "Saving..." %>
+      <%= submit (if @action == :new, do: "Add site", else: "Save"), phx_disable_with: "Saving..." %>
     </div>
   </.form>
 </div>

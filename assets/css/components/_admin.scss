@@ -259,3 +259,162 @@
         margin-top: $space-xs;
     }
 }
+
+.stat__value--text {
+    font-size: $h3-font-size;
+    line-height: 1.6;
+}
+
+.input-group--checkbox {
+    align-items: flex-start;
+    display: flex;
+    gap: $space-sm;
+
+    input[type="checkbox"] {
+        flex: 0 0 auto;
+        height: 1.1rem;
+        margin-top: .2rem;
+        width: 1.1rem;
+    }
+}
+
+// Text-style button for secondary actions.
+.button-text {
+    background: none;
+    border: 0;
+    color: $black;
+    cursor: pointer;
+    font: inherit;
+    font-weight: $font-weight-bold;
+    padding: $space-xxs $space-xs;
+    text-decoration: underline;
+    text-decoration-color: $color-primary-light;
+    text-decoration-thickness: 2px;
+
+    &:hover,
+    &:focus {
+        background: none;
+        color: $black;
+        text-decoration-color: $color-primary;
+    }
+
+    @include focus-visible;
+
+    &--danger {
+        color: $color-error;
+        text-decoration-color: lighten($color-error, 30%);
+
+        &:hover,
+        &:focus {
+            color: $color-error;
+            text-decoration-color: $color-error;
+        }
+    }
+}
+
+// Underlined tab bar used for filtering a list.
+.tabs {
+    border-bottom: 2px solid $gray-light;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-lg;
+    margin-top: $space-md;
+
+    &__tab {
+        border-bottom: 3px solid transparent;
+        color: $gray-dark;
+        font-weight: $font-weight-bold;
+        margin-bottom: -2px;
+        padding: $space-xs 0;
+        text-decoration: none;
+
+        &:visited {
+            color: $gray-dark;
+        }
+
+        &:hover,
+        &:focus {
+            color: $black;
+        }
+
+        &--active,
+        &--active:visited {
+            border-bottom-color: $color-primary;
+            color: $black;
+        }
+    }
+
+    &__count {
+        background-color: $gray-light;
+        border-radius: 1rem;
+        font-size: $font-size-xs;
+        margin-left: $space-xxs;
+        padding: 0 $space-xs;
+    }
+}
+
+.comment-list {
+    list-style: none;
+    margin: $space-lg 0 0;
+    padding: 0;
+
+    li + li {
+        margin-top: $space-md;
+    }
+}
+
+.comment-card {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius * 2;
+    padding: $space-md $space-lg;
+
+    &--pending {
+        border-left: 4px solid $color-action;
+    }
+
+    &__meta {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: $font-size-sm;
+        gap: $space-xxs $space-sm;
+
+        span {
+            color: $gray-dark;
+        }
+    }
+
+    &__text {
+        margin: $space-sm 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+
+        // Override the global "p + *" spacing so the footer sits close.
+        + * {
+            margin-top: 0;
+        }
+    }
+
+    &__footer {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-xs $space-md;
+        justify-content: space-between;
+    }
+
+    &__page {
+        color: $gray-dark;
+        font-size: $font-size-sm;
+        font-weight: normal;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:visited {
+            color: $gray-dark;
+        }
+    }
+}

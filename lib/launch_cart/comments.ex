@@ -4,6 +4,7 @@ defmodule LaunchCart.Comments do
   """
 
   import Ecto.Query, warn: false
+  require Logger
   alias LaunchCart.CommentSites
   alias LaunchCart.CommentSites.CommentSite
   alias LaunchCart.Repo
@@ -22,6 +23,8 @@ defmodule LaunchCart.Comments do
 
   """
   def list_comments(site_id, url) do
+    url = normalize_url(url)
+
     from(c in Comment,
       where: c.comment_site_id == ^site_id and c.url == ^url and c.approved == true,
       order_by: {:desc, c.inserted_at}
@@ -36,6 +39,71 @@ defmodule LaunchCart.Comments do
     )
     |> Repo.all()
   end
+
+  @doc """
+  Lists a site's comments for moderation. `status` is `:pending` (awaiting
+  approval), `:published` or `:all`. Newest first.
+  """
+  def list_comments_for_moderation(site_id, status) do
+    Comment
+    |> where([c], c.comment_site_id == ^site_id)
+    |> filter_status(status)
+    |> order_by([c], desc: c.inserted_at, desc: c.id)
+    |> Repo.all()
+  end
+
+  defp filter_status(query, :pending), do: where(query, [c], c.approved == false)
+  defp filter_status(query, :published), do: where(query, [c], c.approved == true)
+  defp filter_status(query, :all), do: query
+
+  @doc "Returns `%{pending: n, published: n}` for a site."
+  def moderation_counts(site_id) do
+    from(c in Comment,
+      where: c.comment_site_id == ^site_id,
+      select: %{
+        pending: filter(count(c.id), not c.approved),
+        published: filter(count(c.id), c.approved)
+      }
+    )
+    |> Repo.one()
+  end
+
+  @doc "Gets a comment, only if it belongs to the given comment site."
+  def get_site_comment!(site_id, comment_id) do
+    Repo.one!(from c in Comment, where: c.id == ^comment_id and c.comment_site_id == ^site_id)
+  end
+
+  # Query parameters that only track where a visitor came from. Dropping them
+  # (and any #fragment) keeps every visitor on the same comment thread.
+  @tracking_params ~w(fbclid gclid dclid msclkid mc_cid mc_eid _ga)
+
+  @doc """
+  Normalizes a page URL for matching comment threads: removes the `#fragment`
+  and tracking parameters (`utm_*`, `fbclid`, ...). Other query parameters
+  are kept, since some sites use them to select the page (e.g. `?p=123`).
+  """
+  def normalize_url(url) when is_binary(url) do
+    uri = URI.parse(url)
+
+    query =
+      case uri.query do
+        nil ->
+          nil
+
+        query ->
+          query
+          |> URI.query_decoder()
+          |> Enum.reject(fn {key, _} -> String.starts_with?(key, "utm_") or key in @tracking_params end)
+          |> case do
+            [] -> nil
+            params -> URI.encode_query(params)
+          end
+      end
+
+    URI.to_string(%URI{uri | fragment: nil, query: query})
+  end
+
+  def normalize_url(url), do: url
 
   @doc """
   Gets a single comment.
@@ -67,7 +135,7 @@ defmodule LaunchCart.Comments do
   """
   def create_comment(attrs \\ %{}) do
     %Comment{}
-    |> Comment.changeset(attrs |> maybe_approve_comment())
+    |> Comment.changeset(attrs |> normalize_url_attr() |> maybe_approve_comment())
     |> Repo.insert()
     |> case do
       {:ok, comment} ->
@@ -77,7 +145,7 @@ defmodule LaunchCart.Comments do
           {:comment_created, comment}
         )
 
-        comment |> CommentEmail.comment_added() |> Mailer.deliver() |> IO.inspect()
+        notify_owner(comment)
         {:ok, comment}
 
       {:error, changeset} ->
@@ -128,7 +196,15 @@ defmodule LaunchCart.Comments do
 
   """
   def delete_comment(%Comment{} = comment) do
-    Repo.delete(comment)
+    with {:ok, comment} <- Repo.delete(comment) do
+      Phoenix.PubSub.broadcast(
+        LaunchCart.PubSub,
+        "comments:#{comment.comment_site_id}",
+        {:comment_deleted, comment}
+      )
+
+      {:ok, comment}
+    end
   end
 
   @doc """
@@ -142,6 +218,29 @@ defmodule LaunchCart.Comments do
   """
   def change_comment(%Comment{} = comment, attrs \\ %{}) do
     Comment.changeset(comment, attrs)
+  end
+
+  defp normalize_url_attr(%{"url" => url} = attrs), do: %{attrs | "url" => normalize_url(url)}
+  defp normalize_url_attr(%{url: url} = attrs), do: %{attrs | url: normalize_url(url)}
+  defp normalize_url_attr(attrs), do: attrs
+
+  # Emails the site's owner about a new comment. Best effort: a mail failure
+  # is logged and never stops the comment from being saved.
+  defp notify_owner(%Comment{comment_site_id: site_id} = comment) do
+    site = CommentSite |> Repo.get!(site_id) |> Repo.preload(:user)
+
+    with %{email: email} when is_binary(email) <- site.user,
+         {:ok, _} <- comment |> CommentEmail.comment_added(site, email) |> Mailer.deliver() do
+      :ok
+    else
+      error ->
+        Logger.warning("Comment #{comment.id}: owner notification not sent: #{inspect(error)}")
+        :error
+    end
+  rescue
+    exception ->
+      Logger.warning("Comment #{comment.id}: owner notification failed: #{Exception.message(exception)}")
+      :error
   end
 
   defp maybe_approve_comment(%{"comment_site_id" => comment_site_id} = attrs),

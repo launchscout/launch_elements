@@ -85,4 +85,77 @@ defmodule LaunchCart.CommentsTest do
     comment = insert(:comment)
     assert %Ecto.Changeset{} = Comments.change_comment(comment)
   end
+
+  describe "normalize_url/1" do
+    test "drops fragments and tracking parameters but keeps other query params" do
+      assert Comments.normalize_url("https://blog.dev/post#comments") == "https://blog.dev/post"
+
+      assert Comments.normalize_url("https://blog.dev/post?utm_source=x&utm_medium=y&fbclid=z") ==
+               "https://blog.dev/post"
+
+      assert Comments.normalize_url("https://blog.dev/?p=123&utm_campaign=launch") ==
+               "https://blog.dev/?p=123"
+    end
+  end
+
+  test "comments from tracked links join the page's thread" do
+    site = insert(:comment_site, requires_approval: false)
+
+    {:ok, _} =
+      Comments.create_comment(%{
+        comment_site_id: site.id,
+        url: "https://blog.dev/post?utm_source=newsletter",
+        author: "Ann",
+        comment: "Hi"
+      })
+
+    assert [%Comment{url: "https://blog.dev/post"}] =
+             Comments.list_comments(site.id, "https://blog.dev/post#top")
+  end
+
+  describe "owner notifications" do
+    import Swoosh.TestAssertions
+
+    test "emails the site's owner about a new comment" do
+      owner = insert(:user)
+      site = insert(:comment_site, user: owner, name: "My blog", requires_approval: true)
+
+      {:ok, _} =
+        Comments.create_comment(%{
+          comment_site_id: site.id,
+          url: "https://blog.dev/post",
+          author: "Ann",
+          comment: "Hi"
+        })
+
+      assert_email_sent(fn email ->
+        assert email.to == [{"", owner.email}]
+        assert email.subject == "Comment to review on My blog"
+        assert email.text_body =~ "Ann left a comment on https://blog.dev/post"
+        assert email.text_body =~ "/comment_sites/#{site.id}/comments"
+      end)
+    end
+  end
+
+  test "delete_comment/1 notifies live comment threads" do
+    comment = insert(:comment)
+    Phoenix.PubSub.subscribe(LaunchCart.PubSub, "comments:#{comment.comment_site_id}")
+
+    {:ok, _} = Comments.delete_comment(comment)
+
+    assert_receive {:comment_deleted, %Comment{}}
+  end
+
+  test "list_comments_for_moderation/2 filters by status" do
+    site = insert(:comment_site)
+    pending = insert(:comment, comment_site: site, approved: false)
+    published = insert(:comment, comment_site: site, approved: true)
+
+    assert [%{id: id}] = Comments.list_comments_for_moderation(site.id, :pending)
+    assert id == pending.id
+    assert [%{id: id}] = Comments.list_comments_for_moderation(site.id, :published)
+    assert id == published.id
+    assert length(Comments.list_comments_for_moderation(site.id, :all)) == 2
+    assert %{pending: 1, published: 1} = Comments.moderation_counts(site.id)
+  end
 end

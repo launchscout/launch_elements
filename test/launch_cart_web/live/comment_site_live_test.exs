@@ -2,13 +2,12 @@ defmodule LaunchCartWeb.CommentSiteLiveTest do
   use LaunchCartWeb.ConnCase
 
   import Phoenix.LiveViewTest
-  import LaunchCart.CommentSitesFixtures
   import LaunchCart.Factory
+
   alias LaunchCart.Comments
   alias LaunchCart.Comments.Comment
 
-  @create_attrs %{name: "some name", url: "some url"}
-  @update_attrs %{name: "some updated name", url: "some updated url"}
+  @create_attrs %{name: "My blog", url: "https://myblog.com", requires_approval: true}
   @invalid_attrs %{name: nil, url: nil}
 
   setup(%{conn: conn}) do
@@ -18,142 +17,157 @@ defmodule LaunchCartWeb.CommentSiteLiveTest do
   end
 
   defp create_comment_site(%{user: user}) do
-    comment_site = insert(:comment_site, user: user)
-    %{comment_site: comment_site}
+    %{comment_site: insert(:comment_site, user: user)}
   end
 
   describe "Index" do
-    setup [:create_comment_site]
+    test "shows a getting started callout when there are no sites", %{conn: conn} do
+      {:ok, _live, html} = live(conn, Routes.comment_site_index_path(conn, :index))
 
-    test "lists all comment_sites", %{conn: conn, comment_site: comment_site} do
-      other_comment_site = insert(:comment_site, name: "Other comment_site")
-      {:ok, _index_live, html} = live(conn, Routes.comment_site_index_path(conn, :index))
-
-      assert html =~ "Listing Comment sites"
-      assert html =~ comment_site.name
-      refute html =~ other_comment_site.name
+      assert html =~ "Add comments to your website"
     end
 
-    # test "saves new form", %{conn: conn} do
-    #   {:ok, index_live, _html} = live(conn, Routes.comment_site_index_path(conn, :index))
+    test "lists only the current user's sites with counts", %{conn: conn, user: user} do
+      site = insert(:comment_site, user: user, requires_approval: true)
+      insert(:comment, comment_site: site, approved: true)
+      insert(:comment, comment_site: site, approved: false)
+      other = insert(:comment_site, name: "Other comment_site")
 
-    #   assert index_live |> element("a", "New Form") |> render_click() =~
-    #            "New Form"
+      {:ok, live, html} = live(conn, Routes.comment_site_index_path(conn, :index))
 
-    #   assert_patch(index_live, Routes.form_index_path(conn, :new))
+      assert html =~ site.name
+      refute html =~ other.name
+      row = live |> element("#comment_site-#{site.id}") |> render()
+      assert row =~ "2 comments"
+      assert row =~ "1 to review"
+    end
 
-    #   assert index_live
-    #          |> form("#form-form", form: @invalid_attrs)
-    #          |> render_change() =~ "can&#39;t be blank"
+    test "adds a site and goes to its setup page", %{conn: conn} do
+      {:ok, live, _html} = live(conn, Routes.comment_site_index_path(conn, :new))
 
-    #   {:ok, _, html} =
-    #     index_live
-    #     |> form("#form-form", form: @create_attrs)
-    #     |> render_submit()
-    #     |> follow_redirect(conn, Routes.form_index_path(conn, :index))
-
-    #   assert html =~ "Form created successfully"
-    #   assert html =~ "some name"
-    # end
-
-    test "saves new comment_site", %{conn: conn} do
-      {:ok, index_live, _html} = live(conn, Routes.comment_site_index_path(conn, :index))
-
-      assert index_live |> element("a", "New Comment Site") |> render_click() =~
-               "New Comment site"
-
-      assert_patch(index_live, Routes.comment_site_index_path(conn, :new))
-
-      assert index_live
+      assert live
              |> form("#comment_site-form", comment_site: @invalid_attrs)
              |> render_change() =~ "can&#39;t be blank"
 
       {:ok, _, html} =
-        index_live
+        live
         |> form("#comment_site-form", comment_site: @create_attrs)
+        |> render_submit()
+        |> follow_redirect(conn)
+
+      assert html =~ "Site added!"
+      assert html =~ "My blog"
+      assert html =~ "Add comments to your pages"
+      assert [%{requires_approval: true}] = LaunchCart.CommentSites.list_comment_sites()
+    end
+
+    test "updates settings", %{conn: conn, user: user} do
+      site = insert(:comment_site, user: user, requires_approval: false)
+      {:ok, live, _html} = live(conn, Routes.comment_site_index_path(conn, :edit, site))
+
+      {:ok, _, html} =
+        live
+        |> form("#comment_site-form", comment_site: %{name: "Renamed", requires_approval: true})
         |> render_submit()
         |> follow_redirect(conn, Routes.comment_site_index_path(conn, :index))
 
-      assert html =~ "Comment site created successfully"
-      assert html =~ "some name"
+      assert html =~ "Settings saved"
+      assert html =~ "Renamed"
+      assert html =~ "Approval required"
     end
 
-    #   test "updates comment_site in listing", %{conn: conn, comment_site: comment_site} do
-    #     {:ok, index_live, _html} = live(conn, ~p"/comment_sites")
+    test "deletes a site that has comments", %{conn: conn, user: user} do
+      site = insert(:comment_site, user: user)
+      insert(:comment, comment_site: site)
+      {:ok, live, _html} = live(conn, Routes.comment_site_index_path(conn, :index))
 
-    #     assert index_live |> element("#comment_sites-#{comment_site.id} a", "Edit") |> render_click() =~
-    #              "Edit Comment site"
+      live |> element("#comment_site-#{site.id} a", "Delete") |> render_click()
 
-    #     assert_patch(index_live, ~p"/comment_sites/#{comment_site}/edit")
-
-    #     assert index_live
-    #            |> form("#comment_site-form", comment_site: @invalid_attrs)
-    #            |> render_change() =~ "can&#39;t be blank"
-
-    #     assert index_live
-    #            |> form("#comment_site-form", comment_site: @update_attrs)
-    #            |> render_submit()
-
-    #     assert_patch(index_live, ~p"/comment_sites")
-
-    #     html = render(index_live)
-    #     assert html =~ "Comment site updated successfully"
-    #     assert html =~ "some updated name"
-    #   end
-
-    #   test "deletes comment_site in listing", %{conn: conn, comment_site: comment_site} do
-    #     {:ok, index_live, _html} = live(conn, ~p"/comment_sites")
-
-    #     assert index_live |> element("#comment_sites-#{comment_site.id} a", "Delete") |> render_click()
-    #     refute has_element?(index_live, "#comment_sites-#{comment_site.id}")
-    #   end
-  end
-
-  describe "View Comments" do
-    setup [:create_comment_site]
-
-    test "can approve comments", %{conn: conn, comment_site: comment_site} do
-      comment1 = insert(:comment, comment_site: comment_site, approved: false)
-      comment2 = insert(:comment, comment_site: comment_site, approved: false)
-      {:ok, show_live, html} = live(conn, Routes.comment_site_comments_path(conn, :index, comment_site))
-      assert html =~ comment1.comment
-      assert html =~ comment2.comment
-
-      show_live |> element("#approve-comment-#{comment1.id}") |> render_click()
-
-      assert %Comment{approved: true} = Comments.get_comment!(comment1.id)
+      refute has_element?(live, "#comment_site-#{site.id}")
+      assert LaunchCart.Repo.all(Comment) == []
     end
   end
+
   describe "Show" do
     setup [:create_comment_site]
 
-    test "displays comment_site", %{conn: conn, comment_site: comment_site} do
-      {:ok, _show_live, html} = live(conn, Routes.comment_site_show_path(conn, :show, comment_site))
+    test "displays setup instructions", %{conn: conn, comment_site: comment_site} do
+      {:ok, _live, html} = live(conn, Routes.comment_site_show_path(conn, :show, comment_site))
 
       assert html =~ comment_site.name
+      assert html =~ ~s(site-id="#{comment_site.id}")
     end
 
-  #   test "updates comment_site within modal", %{conn: conn, comment_site: comment_site} do
-  #     {:ok, show_live, _html} = live(conn, ~p"/comment_sites/#{comment_site}")
+    test "can't open someone else's site", %{conn: conn} do
+      other = insert(:comment_site)
 
-  #     assert show_live |> element("a", "Edit") |> render_click() =~
-  #              "Edit Comment site"
+      assert_raise Ecto.NoResultsError, fn ->
+        live(conn, Routes.comment_site_show_path(conn, :show, other))
+      end
+    end
+  end
 
-  #     assert_patch(show_live, ~p"/comment_sites/#{comment_site}/show/edit")
+  describe "Moderation" do
+    setup [:create_comment_site]
 
-  #     assert show_live
-  #            |> form("#comment_site-form", comment_site: @invalid_attrs)
-  #            |> render_change() =~ "can&#39;t be blank"
+    test "defaults to comments awaiting review", %{conn: conn, comment_site: site} do
+      pending = insert(:comment, comment_site: site, approved: false, comment: "Please approve me")
+      insert(:comment, comment_site: site, approved: true, comment: "Already live")
 
-  #     assert show_live
-  #            |> form("#comment_site-form", comment_site: @update_attrs)
-  #            |> render_submit()
+      {:ok, live, html} = live(conn, Routes.comment_site_comments_path(conn, :index, site))
 
-  #     assert_patch(show_live, ~p"/comment_sites/#{comment_site}")
+      assert html =~ pending.comment
+      refute html =~ "Already live"
 
-  #     html = render(show_live)
-  #     assert html =~ "Comment site updated successfully"
-  #     assert html =~ "some updated name"
-  #   end
+      live |> element("a", "Published") |> render_click()
+      assert render(live) =~ "Already live"
+    end
+
+    test "approves comments", %{conn: conn, comment_site: site} do
+      comment = insert(:comment, comment_site: site, approved: false)
+      {:ok, live, _html} = live(conn, Routes.comment_site_comments_path(conn, :index, site))
+
+      live |> element("#approve-comment-#{comment.id}") |> render_click()
+
+      assert %Comment{approved: true} = Comments.get_comment!(comment.id)
+      assert render(live) =~ "Comment published"
+    end
+
+    test "unpublishes and deletes comments", %{conn: conn, comment_site: site} do
+      keep = insert(:comment, comment_site: site, approved: true)
+      remove = insert(:comment, comment_site: site, approved: true)
+
+      {:ok, live, _html} =
+        live(conn, Routes.comment_site_comments_path(conn, :index, site, status: "all"))
+
+      live |> element("#unpublish-comment-#{keep.id}") |> render_click()
+      live |> element("#delete-comment-#{remove.id}") |> render_click()
+
+      assert %Comment{approved: false} = Comments.get_comment!(keep.id)
+      refute has_element?(live, "#comment-#{remove.id}")
+    end
+
+    test "shows new comments as they arrive", %{conn: conn, comment_site: site} do
+      {:ok, live, html} = live(conn, Routes.comment_site_comments_path(conn, :index, site, status: "all"))
+      assert html =~ "No comments yet"
+
+      {:ok, _} =
+        Comments.create_comment(%{
+          comment_site_id: site.id,
+          url: "https://example.com/post",
+          author: "Visitor",
+          comment: "Live update!"
+        })
+
+      assert render(live) =~ "Live update!"
+    end
+
+    test "can't moderate someone else's site", %{conn: conn} do
+      other = insert(:comment_site)
+
+      assert_raise Ecto.NoResultsError, fn ->
+        live(conn, Routes.comment_site_comments_path(conn, :index, other))
+      end
+    end
   end
 end

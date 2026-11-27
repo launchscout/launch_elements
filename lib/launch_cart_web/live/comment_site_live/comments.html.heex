@@ -1,19 +1,49 @@
-<table>
-  <thead>
-    <tr>
-      <th>Author</th>
-      <th>Comment</th>
-      <th>Approved?</th>
-    </tr>
-  </thead>
-  <tbody id="comment_sites">
-    <%= for comment <- @comments do %>
-      <tr id={"comment-#{comment.id}"}>
-        <td><%= comment.author %></td>
-        <td><%= comment.comment %></td>
-        <td><input type="checkbox" checked={comment.approved} id={"approve-comment-#{comment.id}"} phx-click="approve_comment" phx-value-comment_id={comment.id} /></td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+<.link navigate={Routes.comment_site_show_path(@socket, :show, @comment_site)} class="u-text-sm">
+  <i class="material-icons">arrow_back</i> Back to <%= @comment_site.name %>
+</.link>
 
+<div class="page-header u-push__top--lg">
+  <h1>Comments</h1>
+</div>
+
+<div class="tabs" role="navigation" aria-label="Filter comments">
+  <.link patch={tab_path(@socket, @comment_site, "pending")} class={["tabs__tab", @status == :pending && "tabs__tab--active"]} aria-current={@status == :pending && "page"}>
+    To review <span class="tabs__count"><%= @counts.pending %></span>
+  </.link>
+  <.link patch={tab_path(@socket, @comment_site, "published")} class={["tabs__tab", @status == :published && "tabs__tab--active"]} aria-current={@status == :published && "page"}>
+    Published <span class="tabs__count"><%= @counts.published %></span>
+  </.link>
+  <.link patch={tab_path(@socket, @comment_site, "all")} class={["tabs__tab", @status == :all && "tabs__tab--active"]} aria-current={@status == :all && "page"}>
+    All <span class="tabs__count"><%= @counts.pending + @counts.published %></span>
+  </.link>
+</div>
+
+<%= if Enum.any?(@comments) do %>
+  <ul class="comment-list" id="comments">
+    <%= for comment <- @comments do %>
+      <li class={["comment-card", !comment.approved && "comment-card--pending"]} id={"comment-#{comment.id}"}>
+        <div class="comment-card__meta">
+          <b><%= comment.author %></b>
+          <span><%= format_time(comment.inserted_at) %></span>
+          <%= unless comment.approved do %><span class="badge">Awaiting approval</span><% end %>
+        </div>
+        <p class="comment-card__text"><%= comment.comment %></p>
+        <div class="comment-card__footer">
+          <a href={comment.url} target="_blank" rel="noopener" class="comment-card__page"><%= comment.url %></a>
+          <div class="resource-list__actions">
+            <%= if comment.approved do %>
+              <button type="button" class="button-text" id={"unpublish-comment-#{comment.id}"} phx-click="unpublish" phx-value-id={comment.id}>Unpublish</button>
+            <% else %>
+              <button type="button" class="button button--sm" id={"approve-comment-#{comment.id}"} phx-click="approve" phx-value-id={comment.id}>Approve</button>
+            <% end %>
+            <button type="button" class="button-text button-text--danger" id={"delete-comment-#{comment.id}"} phx-click="delete" phx-value-id={comment.id} data-confirm="Delete this comment? This can't be undone.">Delete</button>
+          </div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="empty-state u-push__top--lg">
+    <p><i class="material-icons">forum</i> <%= empty_message(@status) %></p>
+  </div>
+<% end %>

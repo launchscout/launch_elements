@@ -71,6 +71,14 @@ defmodule LaunchCart.CommentSites do
   def get_comment_site!(id), do: Repo.get!(CommentSite, id) |> Repo.preload([:comments])
 
   @doc """
+  Gets a comment site owned by `user`. Raises `Ecto.NoResultsError` (a 404)
+  for sites that don't exist or belong to someone else.
+  """
+  def get_comment_site!(%User{id: user_id}, id) do
+    Repo.one!(from site in CommentSite, where: site.id == ^id and site.user_id == ^user_id)
+  end
+
+  @doc """
   Creates a comment_site.
 
   ## Examples
@@ -118,8 +126,18 @@ defmodule LaunchCart.CommentSites do
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_comment_site(%CommentSite{} = comment_site) do
-    Repo.delete(comment_site)
+  def delete_comment_site(%CommentSite{id: site_id} = comment_site) do
+    Ecto.Multi.new()
+    |> Ecto.Multi.delete_all(
+      :comments,
+      from(c in LaunchCart.Comments.Comment, where: c.comment_site_id == ^site_id)
+    )
+    |> Ecto.Multi.delete(:comment_site, comment_site)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{comment_site: comment_site}} -> {:ok, comment_site}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
   end
 
   @doc """

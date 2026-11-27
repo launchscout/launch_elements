@@ -280,18 +280,21 @@
                 One comment site covers your whole website. Each page gets its own comment thread, based on the
                 page's address, so you can put the same snippet in a template and every post gets separate comments.
             </p>
-            <p class="docs-note">
-                The full address is used, including anything after a <code class="language-html">?</code> or
-                <code class="language-html">#</code>. A link with tracking parameters (like
-                <code class="language-html">?utm_source=…</code>) opens a separate, empty thread.
+            <p>
+                Anything after a <code class="language-html">#</code> and tracking parameters such as
+                <code class="language-html">utm_source</code> or <code class="language-html">fbclid</code> are ignored,
+                so visitors arriving from a newsletter or social link join the same thread. Other query parameters
+                are kept, because some sites use them to choose the page (like <code class="language-html">?p=123</code>).
             </p>
 
             <h3 id="comments-moderation">Moderation</h3>
             <p>
-                Turn on <b>Comments require approval</b> for your comment site to review comments before they're
-                published. Visitors then see a note that their comment will appear after approval, and you approve
+                We email you about every new comment, with a link to review it. Turn on
+                <b>Review comments before they're published</b> in your comment site's settings to approve
+                comments before they appear. Visitors then see a note that their comment will appear after approval, and you approve
                 comments from the site's <b>Comments</b> page in your dashboard. Approved comments appear on the
-                page immediately, even for visitors who already have it open.
+                page immediately, even for visitors who already have it open. You can also unpublish or delete
+                any comment there.
             </p>
             <p>To change the approval note, add your own element with <code class="language-html">slot="approval-notice"</code>:</p>
             <pre><code class="language-html"><!--<launch-comments url="..." site-id="...">

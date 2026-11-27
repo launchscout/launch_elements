@@ -1,4 +1,95 @@
-<h1>Adding comments to your website</h1>
+<.link navigate={Routes.comment_site_index_path(@socket, :index)} class="u-text-sm">
+  <i class="material-icons">arrow_back</i> All comment sites
+</.link>
+
+<div class="page-header u-push__top--lg">
+  <h1><%= @comment_site.name %></h1>
+  <.link patch={Routes.comment_site_show_path(@socket, :edit, @comment_site)} class="button button--sm">
+    <i class="material-icons">settings</i> Settings
+  </.link>
+</div>
+<%= if @comment_site.url do %>
+  <p class="u-text-sm"><%= @comment_site.url %></p>
+<% end %>
+
+<div class="stat-bar">
+  <.link navigate={Routes.comment_site_comments_path(@socket, :index, @comment_site, status: "published")} class="stat stat--link" id="view-comments">
+    <span class="stat__value"><%= @counts.published %></span>
+    <span class="stat__label">published <i class="material-icons">arrow_forward</i></span>
+  </.link>
+  <.link navigate={Routes.comment_site_comments_path(@socket, :index, @comment_site, status: "pending")} class="stat stat--link">
+    <span class="stat__value"><%= @counts.pending %></span>
+    <span class="stat__label">to review</span>
+  </.link>
+  <.link patch={Routes.comment_site_show_path(@socket, :edit, @comment_site)} class="stat stat--link">
+    <span class="stat__value stat__value--text"><%= if @comment_site.requires_approval, do: "On", else: "Off" %></span>
+    <span class="stat__label">approval before publishing</span>
+  </.link>
+</div>
+
+<ol class="setup-steps">
+  <li class="setup-steps__step" id="install">
+    <h2 class="h3">Add comments to your pages</h2>
+    <div id="install-instructions" phx-hook="Prism" phx-update="ignore">
+      <p>
+        Paste this script tag into the <code class="language-html">&lt;head&gt;</code> of your pages.
+        You only need it once per page, even if you use several Launch Elements.
+      </p>
+      <pre><code class="language-html"><!--<script type="module" src="https://cdn.jsdelivr.net/npm/launch-elements"></script>--></code></pre>
+
+      <p class="u-push__top--lg">
+        Then paste this where you want the comments to appear. On a blog, put it in your post
+        template and every post gets its own thread.
+      </p>
+      <pre><code class="language-html"><!--<launch-comments url="<%= @url %>" site-id="<%= @comment_site.id %>"></launch-comments>--></code></pre>
+
+      <ul class="tips">
+        <li>
+          <b>One thread per page.</b> Comments are grouped by the page's address, so the same
+          snippet works on every page of your site.
+        </li>
+        <li>
+          <b>Make it match your site.</b> Style the comment list and form with CSS
+          <code class="language-html">::part()</code> selectors, or change the approval message with
+          <code class="language-html">slot="approval-notice"</code>.
+        </li>
+      </ul>
+      <p class="u-push__top--md u-text-sm">
+        See the <.link href={Routes.page_path(@socket, :usage_docs) <> "#launch-comments"}>Comments documentation</.link>
+        for every styling option.
+      </p>
+    </div>
+  </li>
+
+  <li class="setup-steps__step">
+    <h2 class="h3">Review comments</h2>
+    <p>
+      <%= if @comment_site.requires_approval do %>
+        New comments wait for your approval before they appear. We'll email you about each one,
+        and you can approve them on the comments page.
+      <% else %>
+        New comments appear on your site right away. We'll email you about each one, and you can
+        unpublish or delete any comment on the comments page.
+      <% end %>
+    </p>
+    <p>
+      <.link navigate={Routes.comment_site_comments_path(@socket, :index, @comment_site)} class="button button--sm">
+        Review comments
+      </.link>
+    </p>
+  </li>
+</ol>
+
+<details class="technical-details">
+  <summary>Site ID and connection URL</summary>
+  <p>You usually won't need these directly. They're already filled in to the embed code above.</p>
+  <dl>
+    <dt>Site ID</dt>
+    <dd><code><%= @comment_site.id %></code></dd>
+    <dt>Connection URL</dt>
+    <dd><code><%= @url %></code></dd>
+  </dl>
+</details>
 
 <%= if @live_action in [:edit] do %>
   <.modal return_to={Routes.comment_site_show_path(@socket, :show, @comment_site)}>
@@ -13,45 +104,3 @@
     />
   </.modal>
 <% end %>
-
-<p>
-  Below are the details you'll need
-</p>
-
-<dl >
-    <dt>Name:</dt>
-    <dd><%= @comment_site.name %></dd>
-    <dt>Site ID:</dt>
-    <dd><%= @comment_site.id %></dd>
-    <dt>URL:</dt>
-    <dd><%= @url %></dd>
-    <dt>Comments Require Approval:</dt>
-    <dd><%= @comment_site.requires_approval %></dd>
-</dl>
-
-<.link navigate={Routes.comment_site_comments_path(@socket, :index, @comment_site)}>View Comments</.link>
-<h2 class="u-push__top--xl">Usage:</h2>
-<p>Using Launch Comments is easy! </p>
-<ol id="include-instructions" phx-hook="Prism">
-  <li>
-    <h3 class="h5">Include Launch Elements in your project</h3>
-    <p>First, you'll need to add the <code class="language-html">Launch Elements</code> custom elements library to your page. Copy + Paste this script tag into your <code class="language-html">head</code> block:</p>
-    <pre><code class="language-html"><!--<script type="module" src="https://cdn.jsdelivr.net/npm/launch-elements"></script>--></code></pre>
-  </li>
-  <li>
-    <h3 class="h5">Place your comments section</h3>
-    <p>
-      Next, you'll need to add the <code class="language-html">launch-comments</code> to your site. Copy + Paste this line of code wherever you'd like the comments section to appear:
-    </p>
-      <pre><code class="language-html"><!--<launch-comments url="<%= @url %>" site-id="<%= @comment_site.id %>"></launch-comments>--></code></pre>
-  </li>
-
-</ol>
-
-
-<div>
-  <span>
-    <%= live_patch("Edit", to: Routes.comment_site_show_path(@socket, :edit, @comment_site), class: "button") %>
-  </span>
-  | <span><%= live_redirect "Back", to: Routes.comment_site_index_path(@socket, :index) %></span>
-</div>

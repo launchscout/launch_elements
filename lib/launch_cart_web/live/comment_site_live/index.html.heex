@@ -1,4 +1,62 @@
-<h1>Listing Comment Sites</h1>
+<div class="page-header">
+  <h1>Comments</h1>
+  <%= if Enum.any?(@comment_sites) do %>
+    <.link patch={Routes.comment_site_index_path(@socket, :new)} class="button button--sm">
+      <i class="material-icons">add</i> Add a site
+    </.link>
+  <% end %>
+</div>
+
+<%= if Enum.any?(@comment_sites) do %>
+  <p>
+    Each comment site covers one website. Every page on it gets its own comment thread.
+    Open a site to get its embed code or review comments.
+  </p>
+
+  <ul class="resource-list" id="comment_sites">
+    <%= for site <- @comment_sites do %>
+      <li class="resource-list__item" id={"comment_site-#{site.id}"}>
+        <div class="resource-list__main">
+          <.link navigate={Routes.comment_site_show_path(@socket, :show, site)} class="resource-list__title">
+            <%= site.name %>
+          </.link>
+          <div class="resource-list__meta">
+            <.link navigate={Routes.comment_site_comments_path(@socket, :index, site)}>
+              <%= count_label(site.comment_count, "comment", "comments") %>
+              <%= if site.pending_count > 0 do %>
+                <span class="badge"><%= site.pending_count %> to review</span>
+              <% end %>
+            </.link>
+            <span><%= if site.requires_approval, do: "Approval required", else: "Published immediately" %></span>
+            <%= if site.url do %><span><%= site.url %></span><% end %>
+          </div>
+        </div>
+        <div class="resource-list__actions">
+          <.link patch={Routes.comment_site_index_path(@socket, :edit, site)}>Settings</.link>
+          <.link href="#" phx-click="delete" phx-value-id={site.id} data-confirm={"Delete \"#{site.name}\" and all of its comments? This can't be undone."}>Delete</.link>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="callout" role="status">
+    <h2 class="h3">Add comments to your website</h2>
+    <p>
+      Give every page on your site a comment section that updates in real time.
+      Optionally review comments before they're published.
+    </p>
+    <ol class="callout__steps">
+      <li>Add your site here.</li>
+      <li>Paste the embed code into your page template.</li>
+      <li>Watch the comments roll in, and approve them if you like.</li>
+    </ol>
+    <p class="u-push__top--lg">
+      <.link patch={Routes.comment_site_index_path(@socket, :new)} class="button button--cta">
+        Add comments to a site
+      </.link>
+    </p>
+  </div>
+<% end %>
 
 <%= if @live_action in [:new, :edit] do %>
   <.modal return_to={Routes.comment_site_index_path(@socket, :index)}>
@@ -13,28 +71,3 @@
     />
   </.modal>
 <% end %>
-
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-
-      <th></th>
-    </tr>
-  </thead>
-  <tbody id="comment_sites">
-    <%= for comment_site <- @comment_sites do %>
-      <tr id={"comment_site-#{comment_site.id}"}>
-        <td><%= comment_site.name %></td>
-
-        <td>
-          <span><%= live_redirect "Show", to: Routes.comment_site_show_path(@socket, :show, comment_site) %></span>
-          <span><%= live_patch "Edit", to: Routes.comment_site_index_path(@socket, :edit, comment_site) %></span>
-          <span><%= link "Delete", to: "#", phx_click: "delete", phx_value_id: comment_site.id, data: [confirm: "Are you sure?"] %></span>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
-
-<span><%= live_patch "New Comment Site", to: Routes.comment_site_index_path(@socket, :new) %></span>

@@ -4,6 +4,7 @@ defmodule LaunchCart.Forms do
   """
 
   import Ecto.Query, warn: false
+  require Logger
   alias LaunchCart.Repo
 
   alias LaunchCart.Forms.{Form, FormEmail, FormMailer, FormResponse}
@@ -248,22 +249,53 @@ defmodule LaunchCart.Forms do
 
   def submit_response(%Form{id: form_id, web_hooks: web_hooks, form_emails: form_emails}, response) do
     with {:ok, form_response} <- create_form_response(%{form_id: form_id, response: response}) do
-      send_web_hooks(web_hooks, response)
-      send_emails(form_emails, response)
+      # The response is saved at this point. Notifications are best effort:
+      # one failing webhook or email must not block the others or the visitor.
+      Enum.each(web_hooks, &deliver(:web_hook, &1, fn -> send_web_hook(&1, response) end))
+      Enum.each(form_emails, &deliver(:email, &1, fn -> send_email(&1, response) end))
       {:ok, form_response}
     end
   end
 
-  defp send_web_hooks(web_hooks, response) do
-    web_hooks |> Enum.map(&send_web_hook(&1, response))
-  end
+  @web_hook_timeouts [connect_options: [timeout: 5_000], receive_timeout: 10_000]
 
   defp send_web_hook(%WebHook{url: url}, response) do
-    Req.post!(url, json: response, retry: false)
+    case Req.post(url, [json: response, retry: false] ++ @web_hook_timeouts) do
+      {:ok, %Req.Response{status: status}} when status in 200..299 -> :ok
+      {:ok, %Req.Response{status: status}} -> {:error, "responded with HTTP #{status}"}
+      {:error, exception} -> {:error, Exception.message(exception)}
+    end
   end
 
-  defp send_emails(form_emails, response) do
-    form_emails |> Enum.map(&FormMailer.send_response_email(&1, response))
+  defp send_email(form_email, response) do
+    case FormMailer.send_response_email(form_email, response) do
+      {:ok, _} -> :ok
+      {:error, reason} -> {:error, inspect(reason)}
+    end
+  end
+
+  defp deliver(kind, %{id: id, form_id: form_id} = target, send) do
+    case send.() do
+      :ok -> :ok
+      {:error, reason} -> log_failure(kind, id, form_id, target, reason)
+    end
+  rescue
+    exception -> log_failure(kind, id, form_id, target, Exception.message(exception))
+  end
+
+  defp log_failure(kind, id, form_id, target, reason) do
+    destination =
+      case target do
+        %WebHook{url: url} -> url
+        %FormEmail{email: email} -> email
+      end
+
+    Logger.warning(
+      "Form #{form_id}: #{kind} #{id} to #{destination} failed: #{reason}",
+      form_id: form_id
+    )
+
+    {:error, reason}
   end
 
   defp preload(%Form{} = form), do: Repo.preload(form, [:web_hooks, :form_emails])

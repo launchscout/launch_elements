@@ -6,6 +6,7 @@ defmodule LaunchCart.FormsTest do
   import LaunchCart.Factory
 
   import Swoosh.TestAssertions
+  import ExUnit.CaptureLog
 
   describe "forms" do
     alias LaunchCart.Forms.Form
@@ -92,6 +93,55 @@ defmodule LaunchCart.FormsTest do
         Forms.submit_response(form, %{foo: "bar"})
 
       assert_email_sent(subject: "Nice to meet ya", to: [{"foo@bar.com", "foo@bar.com"}])
+    end
+
+    test "an unreachable web hook does not stop other notifications" do
+      down = Bypass.open()
+      Bypass.down(down)
+      up = Bypass.open()
+      form = insert(:form)
+      insert(:web_hook, form: form, url: "http://localhost:#{down.port}/hook")
+      insert(:web_hook, form: form, url: "http://localhost:#{up.port}/hook")
+      insert(:form_email, form: form, email: "foo@bar.com", subject: "Still sent")
+
+      Bypass.expect_once(up, "POST", "/hook", &Plug.Conn.resp(&1, 200, ""))
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %FormResponse{}} = Forms.submit_response(form, %{foo: "bar"})
+        end)
+
+      assert log =~ "localhost:#{down.port}/hook failed"
+      assert_email_sent(subject: "Still sent")
+      assert [_] = Forms.get_form_responses!(form.id)
+    end
+
+    test "logs web hooks that respond with an error status" do
+      bypass = Bypass.open()
+      form = insert(:form)
+      insert(:web_hook, form: form, url: "http://localhost:#{bypass.port}/hook")
+      Bypass.expect_once(bypass, "POST", "/hook", &Plug.Conn.resp(&1, 500, "oops"))
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %FormResponse{}} = Forms.submit_response(form, %{foo: "bar"})
+        end)
+
+      assert log =~ "responded with HTTP 500"
+    end
+
+    test "survives a web hook with an invalid url" do
+      form = insert(:form)
+      insert(:web_hook, form: form, url: "not a url")
+      insert(:form_email, form: form, subject: "After the bad hook")
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %FormResponse{}} = Forms.submit_response(form, %{foo: "bar"})
+        end)
+
+      assert log =~ "to not a url failed"
+      assert_email_sent(subject: "After the bad hook")
     end
   end
 

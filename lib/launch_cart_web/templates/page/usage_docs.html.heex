@@ -1,266 +1,507 @@
-<h1 class="u-push__bottom--lg">Usage</h1>
+<h1 class="u-push__bottom--lg">Documentation</h1>
 <div class="usage-layout">
-    <div class="side-nav" aria-label="Side Navigation">
+    <div class="side-nav" role="navigation" aria-label="Documentation">
         <ul>
             <li>
-                <p>Getting Started</p>
+                <p>Getting started</p>
+                <ul>
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#installation">Installation</a></li>
+                    <li><a href="#connecting">Connecting an element</a></li>
+                </ul>
+            </li>
+            <li>
+                <p>Elements</p>
                 <ul>
                     <li>
-                        <a href="#overview">Overview</a>
+                        <a href="#launch-form">Forms</a>
                         <ul>
-                            <li><a href="#what-are-components">What are Web Components?</a></li>
-                            <li><a href="#what-problem">What Problem does this Solve?</a></li>
-                            <li><a href="#accessibility">Accessibility</a></li>
-                            <!-- li><a href="#license">License</a></li -->
-                        </ul>
-                    </li>
-                    <li><a href="#installation">Installation</a></li>
-                    <li>
-                        <a href="#usage">Usage</a>
-                        <ul>
-                            <li><a href="#the-components">The Web Components</a></li>
+                            <li><a href="#form-setup">Setup</a></li>
+                            <li><a href="#form-fields">Fields &amp; responses</a></li>
+                            <li><a href="#form-success">Thank-you message</a></li>
+                            <li><a href="#form-notifications">Notifications</a></li>
+                            <li><a href="#form-recaptcha">reCAPTCHA</a></li>
+                            <li><a href="#form-reference">Reference</a></li>
                         </ul>
                     </li>
                     <li>
-                        <a href="#customization">Customization</a>
+                        <a href="#launch-comments">Comments</a>
                         <ul>
-                            <li><a href="#slots">Slots</a></li>
-                            <li><a href="#css">CSS</a></li>
+                            <li><a href="#comments-setup">Setup</a></li>
+                            <li><a href="#comments-pages">Comments per page</a></li>
+                            <li><a href="#comments-moderation">Moderation</a></li>
+                            <li><a href="#comments-reference">Reference</a></li>
                         </ul>
                     </li>
+                    <li>
+                        <a href="#launch-cart">Cart</a>
+                        <ul>
+                            <li><a href="#cart-setup">Setup</a></li>
+                            <li><a href="#cart-add-item">Add to cart buttons</a></li>
+                            <li><a href="#cart-slots">Custom icon &amp; messages</a></li>
+                            <li><a href="#cart-reference">Reference</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <p>Styling</p>
+                <ul>
+                    <li><a href="#slots">Slots</a></li>
+                    <li><a href="#css-parts">CSS parts</a></li>
                 </ul>
             </li>
             <li>
                 <p>Resources</p>
                 <ul>
-                    <li><a href="https://github.com/launchscout/launch_cart" target="_blank">GitHub Repo</a></li>
-                    <li><a href="https://github.com/launchscout/live_state" target="_blank">LiveState</a></li>
+                    <li><%= link "API reference", to: Routes.page_path(@conn, :api_docs) %></li>
+                    <li><a href="https://github.com/launchscout/launch_cart" target="_blank" rel="noopener">GitHub repo</a></li>
+                    <li><a href="https://github.com/launchscout/live_state" target="_blank" rel="noopener">LiveState</a></li>
                 </ul>
             </li>
         </ul>
     </div>
-    <div>
+
+    <div class="docs">
+        <%!-- ───────────── GETTING STARTED ───────────── --%>
         <section id="overview">
-            <h2>Overview of Launch Elements</h2>
-            <p>A library built on Web Components and LiveState that makes injecting interactivity into static HTML sites simple.</p>
+            <h2>Overview</h2>
+            <p>
+                Launch Elements are custom HTML elements that add interactive features to any website:
+                forms that actually submit somewhere, real-time comments, and a Stripe shopping cart.
+                There's no backend for you to build or host. You paste a tag into your page and we handle the rest.
+            </p>
             <ul>
-                <li>Works with all frameworks and static site generators</li>
-                <li>Fully customizable with CSS and <code>slots</code></li>
+                <li>Works with any framework, static site generator or hand-written HTML</li>
+                <li>Style them with ordinary CSS, <a href="#slots">slots</a> and <a href="#css-parts">CSS parts</a></li>
                 <li>Built with accessibility in mind</li>
-                <li>Open Source</li>
+                <li>Open source, designed and built by <a href="https://launchscout.com/" target="_blank" rel="noopener">Launch Scout</a></li>
             </ul>
-            <p>Designed and built by <a href="https://launchscout.com/" target="_blank">Launch Scout</a></p>
 
-            <h3 id="what-are-components">What are Web Components?</h3>
-            <p><b>TLDR;</b> They are a set of standard libraries build into web browsers that allow us to build custom HTML elements that can be used in any framework we'd like! <a href="https://developer.mozilla.org/en-US/docs/Web/Web_Components/Using_custom_elements" target="_blank">Read more here</a>.</p>
-            <p>Component-driven development has become the norm thanks to a variety of popular frameworks. The beauty of web components, though, is that they are not tied to a specific framework, are supported by all modern browsers, and are part of the standard. So, we know they'll be around for a while.</p>
-
-            <h3 id="what-problem">What Problem does this Solve?</h3>
-            <p>The goal of Launch Elements is to make it stupid-simple to inject web-app funcitonality into your static HTML site.</p>
-            <p>Most existing platforms for building sites with web-app features force you to use a specific hosting environment and templating language. Some of those <i>might</i> give you access to customize those templates. Launch Elements gives you free reign to control the look and feel of not only your site, but also our web components. And rather than force you to choose a proprietary environment or template language, Launch Elements work with standard HTML: because the Launch Elements themselves <b>are</b> HTML elements.</p>
+            <h3 id="what-are-components">What are web components?</h3>
+            <p>
+                Web components are a set of browser standards for creating your own HTML elements.
+                Because they're part of the platform rather than a framework, they work everywhere HTML works,
+                and they'll keep working.
+                <a href="https://developer.mozilla.org/en-US/docs/Web/Web_Components/Using_custom_elements" target="_blank" rel="noopener">Read more on MDN</a>.
+            </p>
 
             <h3 id="accessibility">Accessibility</h3>
-            <p>Launch Elements has been built with accessibilty in mind. We've taken time to test keyboard accessibility and to meet WCAG AA success criterion.</p>
-            <p>If you notice something we've missed, please let us know so that we can ensure Launch Elements is as inclusive as possible.</p>
-
-            <!-- h3 id="license">License</h3 -->
+            <p>
+                We test keyboard access and aim to meet WCAG AA. If you notice something we've missed,
+                <%= link "please let us know", to: Routes.page_path(@conn, :support) %> so we can fix it.
+            </p>
         </section>
 
         <section id="installation">
             <h2>Installation</h2>
-            <p>Installation is easy. Before you can start using the cart element, you'll need to:</p>
-            <ul>
-                <li>Register for an account</li>
-                <li>Set up a Stripe account and add products to it</li>
-                <li>Connect your Stripe account to Launch Elements</li>
-                <li>Create your Launch Elements store</li>
-            </ul>
-            <p>Once you've complete those steps, installation is easy peasy. Here are the installation steps using generic ids.</p>
-            <ol>
+            <ol class="docs-steps">
                 <li>
-                    <h3 class="h5">Include Launch Elements in your project</h3>
-                    <p>First, you'll need to add the Launch Elements library to your page. Copy + Paste this script tag into your <code class="language-html">head</code> block:</p>
+                    <%= link "Create a free account", to: Routes.user_registration_path(@conn, :new) %>.
+                </li>
+                <li>
+                    Add this script tag to the <code class="language-html">&lt;head&gt;</code> of each page that uses an element.
+                    It loads every element, so you only need it once per page.
                     <pre><code class="language-html"><!--<script type="module" src="https://cdn.jsdelivr.net/npm/launch-elements"></script>--></code></pre>
                 </li>
+                <li>
+                    Create the element you want in your dashboard (a form, a comment section or a store)
+                    and paste the snippet it gives you into your page.
+                </li>
             </ol>
-            <p>And that's it! That's literally all you need to do to install the Launch Elements Cart in your site. Next we'll talk about using it.</p>
         </section>
 
-        <section id="usage">
-            <h2>Usage</h2>
-
-            <h3 id="the-components">The Web Components</h3>
-            <p>To start using the Launch Elements Cart, you just need to add the HTML elements to your site and pass the correct attributes to them. Creating your Launch Elements store will generate these for you, but here is a generic example to demonstrate how simple it is.</p>
-
+        <section id="connecting">
+            <h2>Connecting an element</h2>
+            <p>Every element needs two attributes to find its data:</p>
             <ul>
                 <li>
-                    <h4 class="h5">Place your cart</h4>
-                    <p>
-                      You'll need to add the <code class="language-html">launch-cart</code> to your site. Copy + paste this line of code wherever you'd like the cart icon to display:
-                    </p>
-                    <pre><code class="language-html"><!--<launch-cart url="url" store-id="store_id"></launch-cart>--></code></pre>
-                    <p>It's worth calling out that you'll have to replace both the URL and the Store ID with those generated for you by Launch Elements.</p>
-
-                    <div class="demo">
-                        <launch-cart url="url" store-id="store_id"></launch-cart>
-                    </div>
+                    <code class="language-html">url</code>: the address of the Launch Elements server,
+                    which looks like <code class="language-html">wss://…/socket</code>.
                 </li>
-
                 <li>
-                    <h4 class="h5">Enable "Add to Cart"</h4>
-                    <p>And last, you need to be able to add items to your cart. Just copy + paste the <code class="language-html">launch-cart-additem</code> element below where you'd like the add to cart button to appear.</p>
-                    <pre><code class="language-html" role="code" height="3"><!--<launch-cart-additem price-id="price_id"></launch-cart-additem>--></code></pre>
-                    <p>Here you'll have to replace the Price ID with the Price ID from the corresponding product in Stripe.</p>
-
-                    <div class="demo">
-                        <launch-cart-additem price-id="price_id"></launch-cart-additem>
-                    </div>
+                    An ID that says which form, comment section or store to use:
+                    <code class="language-html">form-id</code>, <code class="language-html">site-id</code>
+                    or <code class="language-html">store-id</code>.
                 </li>
             </ul>
-            <p>Adding these two lines of code will get you exactly what you see in the examples. Let's talk about customization.</p>
+            <p>
+                You don't need to look these up. Each element's page in your dashboard shows a ready-to-paste
+                snippet with both filled in. The examples below use <code class="language-html">...</code> in their place.
+            </p>
         </section>
 
-        <section id="customization">
-            <h2>Customization</h2>
-            <p>Here comes the fun part. Launch Elements gives you full control of how you want your elements to look via CSS and slots.</p>
+        <%!-- ───────────── FORMS ───────────── --%>
+        <section id="launch-form">
+            <h2>Forms <code class="language-html">&lt;launch-form&gt;</code></h2>
+            <p>
+                Wrap any HTML form in <code class="language-html">&lt;launch-form&gt;</code> and its submissions are
+                saved to your account. You can read them in your dashboard, get them by email, or send them to
+                another service with a webhook.
+            </p>
 
-            <h3 id="slots">Slots</h3>
-            <p>What are <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/slot" target="_blank">slots</a>, you ask? Slots enable you to insert your own markup to override the default user interface that a web component creates.</p>
-            <p>With the Launch Elements Cart, there are two available slots. One to change the cart icon and one to change the add to cart button. Doing so is super simple.</p>
+            <h3 id="form-setup">Setup</h3>
+            <ol class="docs-steps">
+                <li>In your dashboard, go to <b>Forms</b> and create a form.</li>
+                <li>Copy the snippet from the form's page and paste it into your site.</li>
+                <li>Submit it once to check that the response shows up in your dashboard.</li>
+            </ol>
+            <pre><code class="language-html"><!--<launch-form url="..." form-id="...">
+  <form>
+    <label for="name">Name</label>
+    <input id="name" name="name" required>
 
-            <h4>The Cart Icon</h4>
-            <p>To update the cart icon, all you have to do is give the element you want to replace the cart icon 
-            the <code class="language-html">slot="icon"</code> attribute and wrap it with the <code class="language-html">launch-cart</code> element like shown.</p>
-            <pre><code class="language-html"><!--<launch-cart url="url" store-id="store_id">
-    <i slot="icon">🍕</i>
-</launch-cart>--></code></pre>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required>
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message"></textarea>
+
+    <button type="submit">Send</button>
+  </form>
+  <p slot="success">Thanks! We'll be in touch soon.</p>
+</launch-form>--></code></pre>
+
+            <h3 id="form-fields">Fields &amp; responses</h3>
+            <p>
+                The form inside <code class="language-html">&lt;launch-form&gt;</code> is yours: use any inputs,
+                markup and styles you like. When it's submitted, every field with a
+                <code class="language-html">name</code> is saved, and the name becomes the column heading on
+                your responses page and the label in notification emails. Choose clear names like
+                <code class="language-html">phone_number</code> rather than <code class="language-html">field3</code>.
+            </p>
+            <p>
+                Browser validation works as usual, so <code class="language-html">required</code>,
+                <code class="language-html">type="email"</code> and similar attributes stop incomplete
+                submissions before they're sent.
+            </p>
+            <p>
+                <b>Tip:</b> name your email field <code class="language-html">email</code>. Notification emails
+                then use it as the Reply-To address, so you can reply straight to the person who filled in the form.
+            </p>
+
+            <h3 id="form-success">Thank-you message</h3>
+            <p>
+                After a successful submission, the form is replaced by the element with
+                <code class="language-html">slot="success"</code>. If you don't provide one, visitors see
+                "Thanks for your submission!". It can contain any HTML, such as a heading, a link or an image.
+            </p>
+            <pre><code class="language-html"><!--<launch-form url="..." form-id="...">
+  <form>...</form>
+  <div slot="success">
+    <h2>Got it!</h2>
+    <p>Check your inbox for a confirmation.</p>
+  </div>
+</launch-form>--></code></pre>
+
+            <h3 id="form-notifications">Notifications</h3>
+            <p>
+                Every submission is saved and listed on the form's <b>Responses</b> page. From the form's page in
+                your dashboard you can also add:
+            </p>
+            <ul>
+                <li>
+                    <b>Email notifications.</b> Each address gets an email with every field from the submission.
+                    You can set the subject line to make them easy to filter.
+                </li>
+                <li>
+                    <b>Webhooks.</b> We send a <code class="language-html">POST</code> request to your URL with
+                    the submission as a JSON object, using the field names as keys. Use one to connect to Zapier,
+                    Slack, a spreadsheet or your own API.
+                </li>
+            </ul>
+            <pre><code class="language-json"><!--{
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "message": "Hello!"
+}--></code></pre>
+            <p>
+                Notifications are best effort: if a webhook is down or returns an error, the submission is still
+                saved and your other notifications are still sent. Webhooks that take longer than about 10 seconds to
+                respond are skipped.
+            </p>
+
+            <h3 id="form-recaptcha">reCAPTCHA</h3>
+            <p>
+                To discourage spam bots, add <code class="language-html">&lt;launch-recaptcha&gt;</code> inside
+                your form with a <a href="https://www.google.com/recaptcha/admin" target="_blank" rel="noopener">Google reCAPTCHA v2</a>
+                ("I'm not a robot" checkbox) site key. The form won't submit until the visitor completes the challenge.
+            </p>
+            <pre><code class="language-html"><!--<launch-form url="..." form-id="...">
+  <form>
+    <launch-recaptcha site-key="your-recaptcha-site-key"></launch-recaptcha>
+    ...
+    <button type="submit">Send</button>
+  </form>
+</launch-form>--></code></pre>
+            <p class="docs-note">
+                The challenge is checked in the visitor's browser. It stops casual bots, but determined spammers
+                can get around it.
+            </p>
+
+            <h3 id="form-reference">Reference</h3>
+            <table class="docs-table">
+                <thead><tr><th>Attribute</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">url</code></td><td>Launch Elements server address. <a href="#connecting">More</a></td></tr>
+                    <tr><td><code class="language-html">form-id</code></td><td>Which form to save submissions to.</td></tr>
+                </tbody>
+            </table>
+            <table class="docs-table">
+                <thead><tr><th>Slot</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><i>(default)</i></td><td>Your <code class="language-html">&lt;form&gt;</code>. Shown until the form is submitted.</td></tr>
+                    <tr><td><code class="language-html">success</code></td><td>Shown in place of the form after a successful submission.</td></tr>
+                </tbody>
+            </table>
+            <p>
+                <code class="language-html">&lt;launch-form&gt;</code> renders your own markup, so there are no CSS
+                parts. Style the form like any other HTML on your page.
+            </p>
+        </section>
+
+        <%!-- ───────────── COMMENTS ───────────── --%>
+        <section id="launch-comments">
+            <h2>Comments <code class="language-html">&lt;launch-comments&gt;</code></h2>
+            <p>
+                Add a comment section to any page. Visitors can leave a comment with their name, and new comments
+                appear for everyone reading the page in real time, with no refresh needed.
+            </p>
+
+            <h3 id="comments-setup">Setup</h3>
+            <ol class="docs-steps">
+                <li>In your dashboard, go to <b>Comments</b> and add a comment site for your website.</li>
+                <li>Copy the snippet from its page and paste it where you want comments to appear. On a blog, that's usually your post template.</li>
+            </ol>
+            <pre><code class="language-html"><!--<launch-comments url="..." site-id="..."></launch-comments>--></code></pre>
+
+            <h3 id="comments-pages">Comments per page</h3>
+            <p>
+                One comment site covers your whole website. Each page gets its own comment thread, based on the
+                page's address, so you can put the same snippet in a template and every post gets separate comments.
+            </p>
+            <p class="docs-note">
+                The full address is used, including anything after a <code class="language-html">?</code> or
+                <code class="language-html">#</code>. A link with tracking parameters (like
+                <code class="language-html">?utm_source=…</code>) opens a separate, empty thread.
+            </p>
+
+            <h3 id="comments-moderation">Moderation</h3>
+            <p>
+                Turn on <b>Comments require approval</b> for your comment site to review comments before they're
+                published. Visitors then see a note that their comment will appear after approval, and you approve
+                comments from the site's <b>Comments</b> page in your dashboard. Approved comments appear on the
+                page immediately, even for visitors who already have it open.
+            </p>
+            <p>To change the approval note, add your own element with <code class="language-html">slot="approval-notice"</code>:</p>
+            <pre><code class="language-html"><!--<launch-comments url="..." site-id="...">
+  <p slot="approval-notice">Thanks! Comments are reviewed before they're posted.</p>
+</launch-comments>--></code></pre>
+
+            <h3 id="comments-reference">Reference</h3>
+            <table class="docs-table">
+                <thead><tr><th>Attribute</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">url</code></td><td>Launch Elements server address. <a href="#connecting">More</a></td></tr>
+                    <tr><td><code class="language-html">site-id</code></td><td>Which comment site the comments belong to.</td></tr>
+                </tbody>
+            </table>
+            <table class="docs-table">
+                <thead><tr><th>Slot</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">approval-notice</code></td><td>Shown above the comment form when comments require approval.</td></tr>
+                </tbody>
+            </table>
+            <table class="docs-table">
+                <thead><tr><th>CSS part</th><th>Element</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">previous-comments</code></td><td>The list of existing comments</td></tr>
+                    <tr><td><code class="language-html">comment</code></td><td>One comment</td></tr>
+                    <tr><td><code class="language-html">comment-text</code></td><td>The comment's text</td></tr>
+                    <tr><td><code class="language-html">byline</code></td><td>Author and date line</td></tr>
+                    <tr><td><code class="language-html">comment-author</code></td><td>Author name</td></tr>
+                    <tr><td><code class="language-html">comment-created-at</code></td><td>Date posted</td></tr>
+                    <tr><td><code class="language-html">new-comment</code></td><td>The area containing the comment form</td></tr>
+                    <tr><td><code class="language-html">form</code></td><td>The comment form</td></tr>
+                    <tr><td><code class="language-html">comment-field-author</code>, <code class="language-html">comment-field-text</code></td><td>Wrappers around each field</td></tr>
+                    <tr><td><code class="language-html">author-label</code>, <code class="language-html">comment-label</code></td><td>Field labels</td></tr>
+                    <tr><td><code class="language-html">author-input</code>, <code class="language-html">comment-input</code></td><td>Name input and comment textarea</td></tr>
+                    <tr><td><code class="language-html">add-comment-button</code></td><td>Submit button</td></tr>
+                </tbody>
+            </table>
+            <pre><code class="language-css"><!--launch-comments::part(comment) {
+  border-bottom: 1px solid #ddd;
+  padding: 1rem 0;
+}
+
+launch-comments::part(add-comment-button) {
+  background: rebeccapurple;
+  color: white;
+}--></code></pre>
+        </section>
+
+        <%!-- ───────────── CART ───────────── --%>
+        <section id="launch-cart">
+            <h2>Cart <code class="language-html">&lt;launch-cart&gt;</code></h2>
+            <p>
+                Sell products from your Stripe account. <code class="language-html">&lt;launch-cart&gt;</code> shows a
+                cart icon with an item count, and <code class="language-html">&lt;launch-cart-additem&gt;</code>
+                turns any button into an "Add to cart" button. Checkout happens on Stripe.
+            </p>
+
+            <h3 id="cart-setup">Setup</h3>
+            <ol class="docs-steps">
+                <li>Add your products and prices in <a href="https://dashboard.stripe.com/products" target="_blank" rel="noopener">Stripe</a>.</li>
+                <li>In your dashboard, connect your Stripe account under <b>Stripe Accounts</b>.</li>
+                <li>Create a store under <b>Stores</b> and copy its snippet.</li>
+                <li>Put the cart where you want the cart icon to appear, usually your site header:</li>
+            </ol>
+            <pre><code class="language-html"><!--<launch-cart url="..." store-id="..."></launch-cart>--></code></pre>
             <div class="demo">
-                <launch-cart url="url" store-id="store_id">
-                    <i slot="icon">🍕</i>
-                    </launch-cart>
+                <launch-cart url="url" store-id="store_id"></launch-cart>
             </div>
-            <p>As long as the <code class="language-html">slot="icon"</code> attribute is present, the cart icon will be replaced with your markup. You can also give it your own class names and your CSS will be passed in, as well!</p>
 
-            <h4>The Add to Cart Button</h4>
-            <p>Similar to how you replace the cart icon, you wrap your markup with the <code class="language-html">launch-cart-additem</code> elements and it will be replaced with your markup and CSS.</p>
-            <pre><code class="language-html" role="code" height="3"><!--<launch-cart-additem price-id="price_id">
-    <button class="btn">+</button>
+            <h3 id="cart-add-item">Add to cart buttons</h3>
+            <p>
+                Place a <code class="language-html">&lt;launch-cart-additem&gt;</code> wherever you show a product, with
+                the <b>Price ID</b> from Stripe (it starts with <code class="language-html">price_</code>). You'll find
+                it on the product's page in Stripe, under Pricing.
+            </p>
+            <pre><code class="language-html"><!--<launch-cart-additem price-id="price_123"></launch-cart-additem>--></code></pre>
+            <div class="demo">
+                <launch-cart-additem price-id="price_id"></launch-cart-additem>
+            </div>
+            <p>To use your own button, put it inside the element. Any clickable element works, such as a button or a link:</p>
+            <pre><code class="language-html"><!--<launch-cart-additem price-id="price_123">
+  <button class="btn">+</button>
 </launch-cart-additem>--></code></pre>
             <div class="demo">
                 <launch-cart-additem price-id="price_id">
                     <button class="btn">+</button>
                 </launch-cart-additem>
             </div>
-            <p>The only caveat is that the element must have a click event—so either a button or a link.</p>
 
-            <h4>Customizing the Checkout Completion modal</h4>
-            <p>When a user completes their checkout, a modal will appear to thank them for their purchase. 
-            You can replace the default content of this modal by adding your own markup inside the <code class="language-html">launch-cart</code> element.</p>
-            Add the <code class="language-html">slot="checkout-complete"</code> attribute to the element you want to replace the default content with as shown below.
-            
-            <pre><code class="language-html"><!--<launch-cart url="url" store-id="store_id">
-    <div slot="checkout-comlete">OMG!! You bought a thing and we love you sooo much!!</div>
+            <h3 id="cart-slots">Custom icon &amp; messages</h3>
+            <p>Replace the cart icon by adding an element with <code class="language-html">slot="icon"</code>:</p>
+            <pre><code class="language-html"><!--<launch-cart url="..." store-id="...">
+  <i slot="icon">🍕</i>
 </launch-cart>--></code></pre>
-            <h3 id="css">CSS</h3>
-            <p>Because Launch Elements are custom HTML elements, they are stylable via CSS. To give you the CSS control you need, we expose <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::part" target="_blank">component parts</a> for everything you might want to style.</p>
-            <p>Component Parts offer a way to customize each element within the shadow DOM of our elements using purely CSS. All you have to do is use the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::part" target="_blank">CSS part selector</a>, or <code class="language-html">::part()</code>.</p>
-            <pre><code class="language-html"><!--<launch-cart url="url" store-id="store_id" class="custom-css"></launch-cart>
+            <div class="demo">
+                <launch-cart url="url" store-id="store_id">
+                    <i slot="icon">🍕</i>
+                </launch-cart>
+            </div>
+            <p>
+                After checkout, customers return to your page and see a thank-you message. Replace it with
+                <code class="language-html">slot="checkout-complete"</code>:
+            </p>
+            <pre><code class="language-html"><!--<launch-cart url="..." store-id="...">
+  <div slot="checkout-complete">Thank you! Your order is on its way.</div>
+</launch-cart>--></code></pre>
+
+            <h3 id="cart-reference">Reference</h3>
+            <table class="docs-table">
+                <thead><tr><th>Element &amp; attribute</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">launch-cart</code> <code class="language-html">url</code></td><td>Launch Elements server address. <a href="#connecting">More</a></td></tr>
+                    <tr><td><code class="language-html">launch-cart</code> <code class="language-html">store-id</code></td><td>Which store to use.</td></tr>
+                    <tr><td><code class="language-html">launch-cart-additem</code> <code class="language-html">price-id</code></td><td>The Stripe Price ID to add to the cart.</td></tr>
+                </tbody>
+            </table>
+            <table class="docs-table">
+                <thead><tr><th>Slot</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td><code class="language-html">icon</code></td><td>Replaces the cart icon.</td></tr>
+                    <tr><td><code class="language-html">checkout-complete</code></td><td>Replaces the message shown after checkout.</td></tr>
+                    <tr><td><i>(default, on launch-cart-additem)</i></td><td>Replaces the "Add to cart" button.</td></tr>
+                </tbody>
+            </table>
+            <p>CSS parts on <code class="language-html">launch-cart</code>:</p>
+            <ul class="docs-parts">
+                <li><code class="language-html">cart-button</code></li>
+                <li><code class="language-html">cart-icon</code></li>
+                <li><code class="language-html">cart-count</code></li>
+                <li><code class="language-html">modal</code></li>
+                <li><code class="language-html">modal-header</code></li>
+                <li><code class="language-html">modal-body</code></li>
+                <li><code class="language-html">close-modal</code></li>
+                <li><code class="language-html">cart-summary-table</code></li>
+                <li><code class="language-html">cart-summary-table-header</code></li>
+                <li><code class="language-html">cart-summary-item</code></li>
+                <li><code class="language-html">cart-summary-price</code></li>
+                <li><code class="language-html">cart-summary-qty</code></li>
+                <li><code class="language-html">cart-summary-remove</code></li>
+                <li><code class="language-html">cart-increase-qty-button</code></li>
+                <li><code class="language-html">cart-decrease-qty-button</code></li>
+                <li><code class="language-html">cart-remove-item-button</code></li>
+                <li><code class="language-html">cart-empty-message</code></li>
+                <li><code class="language-html">cart-thank-you</code></li>
+                <li><code class="language-html">checkout-button</code></li>
+                <li><code class="language-html">spinner</code></li>
+                <li><code class="language-html">spinner-path</code></li>
+            </ul>
+            <p>On <code class="language-html">launch-cart-additem</code>: <code class="language-html">add-to-cart-button</code>.</p>
+        </section>
+
+        <%!-- ───────────── STYLING ───────────── --%>
+        <section id="styling">
+            <h2>Styling</h2>
+            <p>
+                Each element comes with simple default styles that fit most sites. You can change as much or as little
+                as you like, using two standard browser features.
+            </p>
+
+            <h3 id="slots">Slots</h3>
+            <p>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/slot" target="_blank" rel="noopener">Slots</a>
+                let you swap part of an element for your own HTML. Put your markup inside the element and give it a
+                <code class="language-html">slot</code> attribute naming what it replaces, as in
+                <code class="language-html">slot="success"</code> on a form or <code class="language-html">slot="icon"</code>
+                on the cart. Your markup keeps your page's styles. Each element's reference lists its slots.
+            </p>
+
+            <h3 id="css-parts">CSS parts</h3>
+            <p>
+                Elements that draw their own interface (comments and the cart) expose
+                <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::part" target="_blank" rel="noopener">CSS parts</a>,
+                so you can style their insides from your own stylesheet with <code class="language-html">::part()</code>:
+            </p>
+            <pre><code class="language-html"><!--<launch-cart url="..." store-id="..." class="custom-css"></launch-cart>
 <style>
-    .custom-css::part(cart-button) {
-        background-color: lightgreen;
-        border: 2px solid transparent;
-    }
+  .custom-css::part(cart-button) {
+    background-color: lightgreen;
+    border: 2px solid transparent;
+  }
 
-    .custom-css::part(cart-button):hover,
-    .custom-css::part(cart-button):active,
-    .custom-css::part(cart-button):focus {
-        background-color: transparent;
-        border: 2px solid green;
-    }
+  .custom-css::part(cart-button):hover {
+    background-color: transparent;
+    border: 2px solid green;
+  }
 
-    .custom-css::part(cart-button):focus-visible {
-        outline: 2px solid darkgreen;
-    }
-
-    .custom-css::part(modal) {
-        background-color: darkslategray;
-        color: white;
-    }
-
-    .custom-css::part(close-modal) {
-        color: white;
-        position: relative;
-        bottom: 0;
-        transition: all .2s ease;
-    }
-
-    .custom-css::part(close-modal):hover {
-        bottom: .25em;
-    }
+  .custom-css::part(modal) {
+    background-color: darkslategray;
+    color: white;
+  }
 </style>--></code></pre>
+            <div class="demo">
+                <launch-cart url="url" store-id="store_id" class="custom-css"></launch-cart>
+                <style>
+                    .custom-css::part(cart-button) {
+                        background-color: lightgreen;
+                        border: 2px solid transparent;
+                    }
 
-        <div class="demo">
-            <launch-cart url="url" store-id="store_id" class="custom-css"></launch-cart>
-            <style>
-                .custom-css::part(cart-button) {
-                    background-color: lightgreen;
-                    border: 2px solid transparent;
-                }
+                    .custom-css::part(cart-button):hover {
+                        background-color: transparent;
+                        border: 2px solid green;
+                    }
 
-                .custom-css::part(cart-button):hover,
-                .custom-css::part(cart-button):active,
-                .custom-css::part(cart-button):focus {
-                    background-color: transparent;
-                    border: 2px solid green;
-                }
-
-                .custom-css::part(cart-button):focus-visible {
-                    outline: 2px solid darkgreen;
-                }
-
-                .custom-css::part(modal) {
-                    background-color: darkslategray;
-                    color: white;
-                }
-
-                .custom-css::part(close-modal) {
-                    color: white;
-                    position: relative;
-                    bottom: 0;
-                    transition: all .2s ease;
-                }
-
-                .custom-css::part(close-modal):hover {
-                    bottom: .25em;
-                }
-            </style>
-        </div>
-        <p>Above is just a sample of the available parts to style. Below is a full list.</p>
-        <ul>
-            <li><code class="language-html">::part(cart-button)</code></li>
-            <li><code class="language-html">::part(cart-icon)</code></li>
-            <li><code class="language-html">::part(cart-count)</code></li>
-            <li><code class="language-html">::part(modal)</code></li>
-            <li><code class="language-html">::part(modal-header)</code></li>
-            <li><code class="language-html">::part(modal-body)</code></li>
-            <li><code class="language-html">::part(close-modal)</code></li>
-            <li><code class="language-html">::part(cart-decrease-qty-button)</code></li>
-            <li><code class="language-html">::part(cart-increase-qty-button)</code></li>
-            <li><code class="language-html">::part(cart-decrease-qty-button)</code></li>
-            <li><code class="language-html">::part(cart-empty-message)</code></li>
-            <li><code class="language-html">::part(cart-thank-you)</code></li>
-            <li><code class="language-html">::part(cart-summary-table)</code></li>
-            <li><code class="language-html">::part(cart-summary-item)</code></li>
-            <li><code class="language-html">::part(cart-summary-qty)</code></li>
-            <li><code class="language-html">::part(cart-summary-price)</code></li>
-            <li><code class="language-html">::part(cart-summary-remove)</code></li>
-            <li><code class="language-html">::part(cart-remove-item-button)</code></li>
-            <li><code class="language-html">::part(checkout-button)</code></li>
-            <li><code class="language-html">::part(add-to-cart-button)</code></li>
-            <li><code class="language-html">::part(spinner)</code></li>
-            <li><code class="language-html">::part(spinner-path)</code></li>
-        </ul>
-
+                    .custom-css::part(modal) {
+                        background-color: darkslategray;
+                        color: white;
+                    }
+                </style>
+            </div>
         </section>
     </div>
 </div>

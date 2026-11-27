@@ -50,4 +50,18 @@ defmodule LaunchCartWeb.PageControllerTest do
       refute html =~ "Someone else&#39;s form"
     end
   end
+
+  describe "GET /usage_docs" do
+    test "documents every element", %{conn: conn} do
+      html = conn |> get("/usage_docs") |> html_response(200)
+
+      for section <- ~w(launch-form launch-comments launch-cart form-recaptcha comments-moderation css-parts) do
+        assert html =~ ~s(id="#{section}"), "missing docs section ##{section}"
+      end
+
+      assert html =~ ~s(slot="success")
+      assert html =~ ~s(slot="approval-notice")
+      assert html =~ ~s(slot="checkout-complete")
+    end
+  end
 end

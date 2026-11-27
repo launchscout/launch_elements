@@ -44,7 +44,7 @@ section h1 {
         grid-template-columns: 1fr minmax(0, 2.5fr);
         gap: $space-lg;
 
-    @media screen and (max-size: $screen-tablet) {
+    @media screen and (max-width: $screen-tablet) {
         grid-template-columns: 1fr;
     }
 }

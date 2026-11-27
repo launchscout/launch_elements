@@ -1,0 +1,113 @@
+// Documentation page (usage_docs)
+
+.docs {
+    min-width: 0; // let wide code blocks scroll instead of stretching the grid
+
+    section + section {
+        border-top: 1px solid $gray-light;
+        margin-top: $space-xl;
+        padding-top: $space-xl;
+    }
+
+    h2 code,
+    h3 code {
+        font-size: .7em;
+        vertical-align: middle;
+    }
+
+    h3 {
+        margin-top: $space-lg;
+    }
+
+    // Anchored headings shouldn't hide under the top of the viewport.
+    [id] {
+        scroll-margin-top: $space-md;
+    }
+}
+
+.docs-steps {
+    padding-left: 1.25rem;
+
+    li + li {
+        margin-top: $space-xs;
+    }
+
+    pre[class*=language-] {
+        margin-top: $space-xs;
+    }
+}
+
+.docs-table {
+    background-color: $white;
+    border: 1px solid $gray-light;
+    border-radius: $border-radius;
+    font-size: $font-size-sm;
+
+    th,
+    td {
+        padding: $space-xs $space-sm;
+        vertical-align: top;
+    }
+
+    td:first-child {
+        white-space: nowrap;
+        width: 1%;
+
+        code {
+            white-space: nowrap;
+        }
+    }
+}
+
+// Keep the whole docs nav reachable while reading: stick it to the viewport
+// and let it scroll on its own when it's taller than the window.
+.side-nav > ul {
+    max-height: calc(100vh - #{$space-lg});
+    overflow-y: auto;
+    position: sticky;
+    top: $space-md;
+
+    ul {
+        position: static;
+    }
+}
+
+.docs-note {
+    background-color: $white;
+    border-left: 4px solid $color-action;
+    border-radius: $border-radius;
+    font-size: $font-size-sm;
+    padding: $space-sm $space-md;
+}
+
+.docs-parts {
+    columns: 2 12rem;
+    list-style: none;
+    padding: 0;
+
+    li + li {
+        margin-top: $space-xxs;
+    }
+}
+
+@media screen and (max-width: $screen-tablet) {
+    .usage-layout .side-nav {
+        border-bottom: $border;
+        border-right: 0;
+        padding: 0 0 $space-md;
+
+        > ul {
+            max-height: none;
+            position: static;
+        }
+
+        // On small screens list only the top-level sections.
+        ul ul ul {
+            display: none;
+        }
+    }
+
+    .docs-table td:first-child {
+        white-space: normal;
+    }
+}
